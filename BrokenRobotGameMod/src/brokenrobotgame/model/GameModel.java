@@ -5,75 +5,106 @@ import brokenrobotgame.model.events.RobotActionListener;
 import brokenrobotgame.model.navigation.CellPosition;
 import brokenrobotgame.model.navigation.Direction;
 import brokenrobotgame.model.navigation.MiddlePosition;
+import java.util.Random;
 
 /**
- * GameModel - абстракция всей игры; генерирует стартовую обстановку; 
- * следит за роботом с целью определения конца игры
+ * GameModel - Р°Р±СЃС‚СЂР°РєС†РёСЏ РІСЃРµР№ РёРіСЂС‹; РіРµРЅРµСЂРёСЂСѓРµС‚ СЃС‚Р°СЂС‚РѕРІСѓСЋ РѕР±СЃС‚Р°РЅРѕРІРєСѓ; 
+ * СЃР»РµРґРёС‚ Р·Р° СЂРѕР±РѕС‚РѕРј СЃ С†РµР»СЊСЋ РѕРїСЂРµРґРµР»РµРЅРёСЏ РєРѕРЅС†Р° РёРіСЂС‹
  */
 public class GameModel {
 
-    // ----------------------- Игровое поле и робот на нем ------------------
+    /** РЎРѕРѕР±С‰РµРЅРёРµ Рѕ Р·Р°РІРµСЂС€РµРЅРёРё РёРіСЂС‹ РґР»СЏ РѕС‚РѕР±СЂР°Р¶РµРЅРёСЏ РІ РёРЅС‚РµСЂС„РµР№СЃРµ. */
+    private String _gameOverMessage;
+
+    // ----------------------- РРіСЂРѕРІРѕРµ РїРѕР»Рµ Рё СЂРѕР±РѕС‚ РЅР° РЅРµРј ------------------
 
     /**
-     * Игровое поле
+     * РРіСЂРѕРІРѕРµ РїРѕР»Рµ
      */
     GameField _field = new GameField();
 
     /**
-     * Получить игровое поле
+     * РџРѕР»СѓС‡РёС‚СЊ РёРіСЂРѕРІРѕРµ РїРѕР»Рµ
      */
     public GameField field(){
         return _field;
     }
 
     /**
-     * Получить робота на игровом поле
+     * РџРѕР»СѓС‡РёС‚СЊ СЂРѕР±РѕС‚Р° РЅР° РёРіСЂРѕРІРѕРј РїРѕР»Рµ
      */
     public Robot robot(){
         return _field.robot();
     }
 
     /**
-     * Начать игру
+     * РџРѕР»СѓС‡РёС‚СЊ СЃРѕРѕР±С‰РµРЅРёРµ Рѕ Р·Р°РІРµСЂС€РµРЅРёРё РёРіСЂС‹; null, РµСЃР»Рё РёРіСЂР° РїСЂРѕРґРѕР»Р¶Р°РµС‚СЃСЏ.
+     */
+    public String gameOverMessage() {
+        return _gameOverMessage;
+    }
+
+    /**
+     * РќР°С‡Р°С‚СЊ РёРіСЂСѓ
      */
     public void start(){
-        // Создаем игровое поле
+        // РЎРѕР·РґР°РµРј РёРіСЂРѕРІРѕРµ РїРѕР»Рµ
         generateField();
         
-        // Вдруг игра завершилась, еще не начавшись
+        // Р’РґСЂСѓРі РёРіСЂР° Р·Р°РІРµСЂС€РёР»Р°СЃСЊ, РµС‰Рµ РЅРµ РЅР°С‡Р°РІС€РёСЃСЊ
         identifyGameOver();
         
-        // "Следим" за роботом
+        // "РЎР»РµРґРёРј" Р·Р° СЂРѕР±РѕС‚РѕРј
         _field.robot().addRobotActionListener(new RobotObserver());
     }
     
-    // -------------------- Целевая позиция робота --------------------------
+    // -------------------- Р¦РµР»РµРІР°СЏ РїРѕР·РёС†РёСЏ СЂРѕР±РѕС‚Р° --------------------------
 
     /**
-     * Целевая позиция робота
+     * Р¦РµР»РµРІР°СЏ РїРѕР·РёС†РёСЏ СЂРѕР±РѕС‚Р°
      */
     CellPosition _targetPos;
 
     /**
-     * Получить целевую позицию
+     * РџРѕР»СѓС‡РёС‚СЊ С†РµР»РµРІСѓСЋ РїРѕР·РёС†РёСЋ
      */
     public CellPosition targetPosition(){
         return _targetPos;
     }
     
-    // ------------ Задаем обстановку и следим за окончанием игры ------------
+    // ------------ Р—Р°РґР°РµРј РѕР±СЃС‚Р°РЅРѕРІРєСѓ Рё СЃР»РµРґРёРј Р·Р° РѕРєРѕРЅС‡Р°РЅРёРµРј РёРіСЂС‹ ------------
 
     /**
-     * Сгенерировать игровое поле
+     * РЎРіРµРЅРµСЂРёСЂРѕРІР°С‚СЊ РёРіСЂРѕРІРѕРµ РїРѕР»Рµ
      */
     private void generateField(){
         _field.clear();
 
-        // Обстановка = робот+стены+батарейка на поле+двери
+        // РћР±СЃС‚Р°РЅРѕРІРєР° = СЂРѕР±РѕС‚+СЃС‚РµРЅС‹+Р±Р°С‚Р°СЂРµР№РєР° РЅР° РїРѕР»Рµ+РґРІРµСЂРё
 
         CellPosition robotPos = new CellPosition(3,3);
         Battery robotBattery = new Battery(_field,15,15);
-        _field.addRobot(robotPos, robotBattery);
+        // РЎР»СѓС‡Р°Р№РЅРѕ РІС‹Р±РёСЂР°РµРј РѕРґРёРЅ РёР· РїСЏС‚Рё С‚РёРїРѕРІ СЂРѕР±РѕС‚Р° РїСЂСЏРјРѕ Р·РґРµСЃСЊ.
+        Random random = new Random();
+        Robot selectedRobot;
+        switch (random.nextInt(5)) {
+            case 0:
+                selectedRobot = new Robot(_field, robotBattery, robotPos);
+                break;
+            case 1:
+                selectedRobot = new RadiationRobot(_field, robotBattery, robotPos);
+                break;
+            case 2:
+                selectedRobot = new TemperatureRobot(_field, robotBattery, robotPos);
+                break;
+            case 3:
+                selectedRobot = new PainterRobot(_field, robotBattery, robotPos);
+                break;
+            default:
+                selectedRobot = new UniversalRobot(_field, robotBattery, robotPos);
+                break;
+        }
+        _field.addRobot(selectedRobot);
 
 
         _field.addWall(new MiddlePosition(robot().position(), Direction.east()), new WallPiece(_field));
@@ -85,33 +116,39 @@ public class GameModel {
         _field.addDoor(new MiddlePosition(new CellPosition(5, 4), Direction.east()), new Door(_field));
         _field.addDoor(new MiddlePosition(new CellPosition(1, 1), Direction.north()), new Door(_field));
 
-        // Целевая позиция рядом с роботом
+        // Р¦РµР»РµРІР°СЏ РїРѕР·РёС†РёСЏ СЂСЏРґРѕРј СЃ СЂРѕР±РѕС‚РѕРј
         _targetPos = robot().position().next(Direction.west());
     }
 
     /**
-     * Проверить, не закончилась ли игра
+     * РџСЂРѕРІРµСЂРёС‚СЊ, РЅРµ Р·Р°РєРѕРЅС‡РёР»Р°СЃСЊ Р»Рё РёРіСЂР°
      */
     private void identifyGameOver(){
-        
+        // РќРµ РїРµСЂРµР·Р°РїРёСЃС‹РІР°РµРј СѓР¶Рµ РїРѕРєР°Р·Р°РЅРЅРѕРµ СЃРѕРѕР±С‰РµРЅРёРµ Рѕ Р·Р°РІРµСЂС€РµРЅРёРё РёРіСЂС‹.
+        if (_gameOverMessage != null) {
+            return;
+        }
+
         if(robot().position().equals(_targetPos))
         {
+            _gameOverMessage = "РџРѕР±РµРґР°! Р РѕР±РѕС‚ РґРѕСЃС‚РёРі С†РµР»РµРІРѕР№ РєР»РµС‚РєРё.";
             System.out.println("You reach target position!!!");
         }
         else if(robot().amountOfCharge()==0)
         {
+            _gameOverMessage = "РРіСЂР° РѕРєРѕРЅС‡РµРЅР°: Р·Р°СЂСЏРґ СЂРѕР±РѕС‚Р° РёСЃС‡РµСЂРїР°РЅ.";
             System.out.println("You amount of charge is null!!!");
         }
     }
 
     /**
-     * Класс слушателя за роботом
+     * РљР»Р°СЃСЃ СЃР»СѓС€Р°С‚РµР»СЏ Р·Р° СЂРѕР±РѕС‚РѕРј
      */
     private class RobotObserver implements RobotActionListener{
 
-        /** Обработать событие передвижения робота
+        /** РћР±СЂР°Р±РѕС‚Р°С‚СЊ СЃРѕР±С‹С‚РёРµ РїРµСЂРµРґРІРёР¶РµРЅРёСЏ СЂРѕР±РѕС‚Р°
          *
-         * @param e - событие, связанное с передвижением робота
+         * @param e - СЃРѕР±С‹С‚РёРµ, СЃРІСЏР·Р°РЅРЅРѕРµ СЃ РїРµСЂРµРґРІРёР¶РµРЅРёРµРј СЂРѕР±РѕС‚Р°
          */
         @Override
         public void robotMakedMove(RobotActionEvent e) {

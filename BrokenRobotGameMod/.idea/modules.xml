@@ -2,7 +2,7 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
-      <module fileurl="file://$PROJECT_DIR$/BrokenRobotGameMod.iml" filepath="$PROJECT_DIR$/BrokenRobotGameMod.iml" />
+      <module fileurl="file://$PROJECT_DIR$/BrokenRobotGame.iml" filepath="$PROJECT_DIR$/BrokenRobotGame.iml" />
     </modules>
   </component>
 </project>

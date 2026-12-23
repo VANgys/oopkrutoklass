@@ -3,7 +3,7 @@ package brokenrobotgame.model.events;
 import java.util.EventObject;
 
 /**
- * Событие, связанное с любой деятельностью робота
+ * РЎРѕР±С‹С‚РёРµ, СЃРІСЏР·Р°РЅРЅРѕРµ СЃ Р»СЋР±РѕР№ РґРµСЏС‚РµР»СЊРЅРѕСЃС‚СЊСЋ СЂРѕР±РѕС‚Р°
  */
 public class RobotActionEvent extends EventObject {
     public RobotActionEvent(Object source) { 

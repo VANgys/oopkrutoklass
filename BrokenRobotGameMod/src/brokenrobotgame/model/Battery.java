@@ -3,54 +3,54 @@ package brokenrobotgame.model;
 import brokenrobotgame.model.navigation.CellPosition;
 
 /**
- * Battery - обладает зарядом, который может отдавать другим устройствам
+ * Battery - РѕР±Р»Р°РґР°РµС‚ Р·Р°СЂСЏРґРѕРј, РєРѕС‚РѕСЂС‹Р№ РјРѕР¶РµС‚ РѕС‚РґР°РІР°С‚СЊ РґСЂСѓРіРёРј СѓСЃС‚СЂРѕР№СЃС‚РІР°Рј
  */
 public class Battery {
 
-    // ---------------- После уничтожения батареи, доступ к ней запрещен -----------------
+    // ---------------- РџРѕСЃР»Рµ СѓРЅРёС‡С‚РѕР¶РµРЅРёСЏ Р±Р°С‚Р°СЂРµРё, РґРѕСЃС‚СѓРї Рє РЅРµР№ Р·Р°РїСЂРµС‰РµРЅ -----------------
 
     /**
-     * Уничтожена ли батарея
+     * РЈРЅРёС‡С‚РѕР¶РµРЅР° Р»Рё Р±Р°С‚Р°СЂРµСЏ
      */
     private boolean _isDestroy = false;
 
     /**
-     * Уничтожить батарею
+     * РЈРЅРёС‡С‚РѕР¶РёС‚СЊ Р±Р°С‚Р°СЂРµСЋ
      */
     public void destroy() {
-	    _amountOfCharge = 0;
-	    _isDestroy = true;
+        _amountOfCharge = 0;
+        _isDestroy = true;
     }
     
-    // ------------------- Устанавливаем связь с игровым полем -----------------
+    // ------------------- РЈСЃС‚Р°РЅР°РІР»РёРІР°РµРј СЃРІСЏР·СЊ СЃ РёРіСЂРѕРІС‹Рј РїРѕР»РµРј -----------------
 
     /**
-     * Игровое поле
+     * РРіСЂРѕРІРѕРµ РїРѕР»Рµ
      */
     private final GameField _field;
 
-    // ----------------------- Емкость и заряд батареи -------------------------
+    // ----------------------- Р•РјРєРѕСЃС‚СЊ Рё Р·Р°СЂСЏРґ Р±Р°С‚Р°СЂРµРё -------------------------
 
     /**
-     * Емкость батареи в условных единицах
+     * Р•РјРєРѕСЃС‚СЊ Р±Р°С‚Р°СЂРµРё РІ СѓСЃР»РѕРІРЅС‹С… РµРґРёРЅРёС†Р°С…
      */
     private int _chargeCapacity = 100;
 
     /**
-     * Заряд батареи в условных единицах
+     * Р—Р°СЂСЏРґ Р±Р°С‚Р°СЂРµРё РІ СѓСЃР»РѕРІРЅС‹С… РµРґРёРЅРёС†Р°С…
      */
     private int _amountOfCharge = _chargeCapacity;
 
-    /** Конструктор по полю, емкости и заряду
+    /** РљРѕРЅСЃС‚СЂСѓРєС‚РѕСЂ РїРѕ РїРѕР»СЋ, РµРјРєРѕСЃС‚Рё Рё Р·Р°СЂСЏРґСѓ
      *
-     * @param field - игровое поле
-     * @param capacity - емкость батареи
-     * @param amount - заряд батареи
-     * @throws IllegalArgumentException если заряд больше емкости батареи
+     * @param field - РёРіСЂРѕРІРѕРµ РїРѕР»Рµ
+     * @param capacity - РµРјРєРѕСЃС‚СЊ Р±Р°С‚Р°СЂРµРё
+     * @param amount - Р·Р°СЂСЏРґ Р±Р°С‚Р°СЂРµРё
+     * @throws IllegalArgumentException РµСЃР»Рё Р·Р°СЂСЏРґ Р±РѕР»СЊС€Рµ РµРјРєРѕСЃС‚Рё Р±Р°С‚Р°СЂРµРё
      */
     public Battery(GameField field, int capacity, int amount) {
         if(amount > capacity) {
-            throw new IllegalArgumentException("Заряд больше емкости батареи");
+            throw new IllegalArgumentException("Р—Р°СЂСЏРґ Р±РѕР»СЊС€Рµ РµРјРєРѕСЃС‚Рё Р±Р°С‚Р°СЂРµРё");
         }
         
         _field = field;
@@ -58,83 +58,83 @@ public class Battery {
         _amountOfCharge = amount;
     }
 
-    /** Получить емкость батареи
+    /** РџРѕР»СѓС‡РёС‚СЊ РµРјРєРѕСЃС‚СЊ Р±Р°С‚Р°СЂРµРё
      *
-     * @throws RuntimeException если батарея уничтожена
+     * @throws RuntimeException РµСЃР»Рё Р±Р°С‚Р°СЂРµСЏ СѓРЅРёС‡С‚РѕР¶РµРЅР°
      */
     public int chargeCapacity(){
         if (_isDestroy) {
-            throw new RuntimeException("Батарея уничтожена");
+            throw new RuntimeException("Р‘Р°С‚Р°СЂРµСЏ СѓРЅРёС‡С‚РѕР¶РµРЅР°");
         }
         return _chargeCapacity;
     }
 
-    /** Получить заряд батареи
+    /** РџРѕР»СѓС‡РёС‚СЊ Р·Р°СЂСЏРґ Р±Р°С‚Р°СЂРµРё
      *
-     * @throws RuntimeException если батарея уничтожена
+     * @throws RuntimeException РµСЃР»Рё Р±Р°С‚Р°СЂРµСЏ СѓРЅРёС‡С‚РѕР¶РµРЅР°
      */
     public int amountOfCharge(){
         return _amountOfCharge;
     }
 
-    /** Уменьшить заряд батареи
+    /** РЈРјРµРЅСЊС€РёС‚СЊ Р·Р°СЂСЏРґ Р±Р°С‚Р°СЂРµРё
      *
-     * @param delta - вычитаемое значение
-     * @throws RuntimeException если батарея уничтожена
-     * @throws IllegalArgumentException если вычитаемое значение < 0
+     * @param delta - РІС‹С‡РёС‚Р°РµРјРѕРµ Р·РЅР°С‡РµРЅРёРµ
+     * @throws RuntimeException РµСЃР»Рё Р±Р°С‚Р°СЂРµСЏ СѓРЅРёС‡С‚РѕР¶РµРЅР°
+     * @throws IllegalArgumentException РµСЃР»Рё РІС‹С‡РёС‚Р°РµРјРѕРµ Р·РЅР°С‡РµРЅРёРµ < 0
      */
     public void reduceCharge(int delta){
         if (_isDestroy) {
-            throw new RuntimeException("Батарея уничтожена");
+            throw new RuntimeException("Р‘Р°С‚Р°СЂРµСЏ СѓРЅРёС‡С‚РѕР¶РµРЅР°");
         }
         if (delta < 0){
-            throw new IllegalArgumentException("Нельзя вычесть отрицательный заряд");
+            throw new IllegalArgumentException("РќРµР»СЊР·СЏ РІС‹С‡РµСЃС‚СЊ РѕС‚СЂРёС†Р°С‚РµР»СЊРЅС‹Р№ Р·Р°СЂСЏРґ");
         }
 
         _amountOfCharge -= delta;
-	    if(_amountOfCharge < 0) { _amountOfCharge = 0; }
+        if(_amountOfCharge < 0) { _amountOfCharge = 0; }
     }
-	
     
-    // ----------------------- Позиция батарейки -------------------------
+    
+    // ----------------------- РџРѕР·РёС†РёСЏ Р±Р°С‚Р°СЂРµР№РєРё -------------------------
 
     /**
-     * Позиция батарейки
+     * РџРѕР·РёС†РёСЏ Р±Р°С‚Р°СЂРµР№РєРё
      */
     CellPosition _position;
 
-    /** Получить позицию батареи
+    /** РџРѕР»СѓС‡РёС‚СЊ РїРѕР·РёС†РёСЋ Р±Р°С‚Р°СЂРµРё
      *
-     * @throws RuntimeException если батарея уничтожена
+     * @throws RuntimeException РµСЃР»Рё Р±Р°С‚Р°СЂРµСЏ СѓРЅРёС‡С‚РѕР¶РµРЅР°
      */
     public CellPosition position(){
         if (_isDestroy) {
-            throw new RuntimeException("Батарея уничтожена");
+            throw new RuntimeException("Р‘Р°С‚Р°СЂРµСЏ СѓРЅРёС‡С‚РѕР¶РµРЅР°");
         }
         return _position;
     }
 
-    /** Установить позицию батареи
+    /** РЈСЃС‚Р°РЅРѕРІРёС‚СЊ РїРѕР·РёС†РёСЋ Р±Р°С‚Р°СЂРµРё
      *
-     * @param pos - позиция
-     * @return true - удалось установить, false - нет
-     * @throws RuntimeException если батарея уничтожена
+     * @param pos - РїРѕР·РёС†РёСЏ
+     * @return true - СѓРґР°Р»РѕСЃСЊ СѓСЃС‚Р°РЅРѕРІРёС‚СЊ, false - РЅРµС‚
+     * @throws RuntimeException РµСЃР»Рё Р±Р°С‚Р°СЂРµСЏ СѓРЅРёС‡С‚РѕР¶РµРЅР°
      */
     boolean setPosition(CellPosition pos){
         if (_isDestroy) {
-            throw new RuntimeException("Батарея уничтожена");
+            throw new RuntimeException("Р‘Р°С‚Р°СЂРµСЏ СѓРЅРёС‡С‚РѕР¶РµРЅР°");
         }
 
         boolean success;
         
-        if(pos == null) {   // Если батарейка вне поля
+        if(pos == null) {   // Р•СЃР»Рё Р±Р°С‚Р°СЂРµР№РєР° РІРЅРµ РїРѕР»СЏ
             _position = null;
             success = true;
         }
-        else if(_field.battery(pos) != null) {  // Иначе если позиция уже занята другой батарейкой
+        else if(_field.battery(pos) != null) {  // РРЅР°С‡Рµ РµСЃР»Рё РїРѕР·РёС†РёСЏ СѓР¶Рµ Р·Р°РЅСЏС‚Р° РґСЂСѓРіРѕР№ Р±Р°С‚Р°СЂРµР№РєРѕР№
             success = false;
         }
-        else {  // Иначе (позиция свободна)
+        else {  // РРЅР°С‡Рµ (РїРѕР·РёС†РёСЏ СЃРІРѕР±РѕРґРЅР°)
             _position = pos;
             success = true;
         }
