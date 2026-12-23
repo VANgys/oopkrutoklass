@@ -45,6 +45,7 @@ public class Robot
         }
         _field = null;
         _position = null;
+        _maskingItem = null;
         _listeners.clear();
     }
 
@@ -80,6 +81,9 @@ public class Robot
      * @throws RuntimeException если нет батарейки возле робота
      */
     public void useBattery() {
+        if (isDisguised()) {
+            return;
+        }
         Battery newBattery = _field.battery(_position);
 
         // Новая батарейка должна находиться рядом с роботом или быть вне поля
@@ -102,6 +106,65 @@ public class Robot
      * Получить количество заряда
      */
     public int amountOfCharge(){ return _battery.amountOfCharge(); }
+
+    // ------------------- Маскировка -------------------
+
+    /** Предмет, которым робот в данный момент маскируется. */
+    private MaskingItem _maskingItem;
+
+    /** Проверяет, замаскирован ли робот. */
+    public boolean isDisguised() {
+        return _maskingItem != null;
+    }
+
+    /** Возвращает предмет маскировки или null, если робот не замаскирован. */
+    public MaskingItem maskingItem() {
+        return _maskingItem;
+    }
+
+    /**
+     * Подобрать предмет в текущей клетке, снять маскировку или заменить предмет.
+     * Если в клетке нет другого предмета, текущий предмет оставляется на поле.
+     *
+     * @return true, если состояние маскировки изменилось
+     */
+    public boolean useMaskingItem() {
+        if (_field == null || _position == null) {
+            return false;
+        }
+
+        MaskingItem itemAtPosition = _field.maskingItem(_position);
+        if (itemAtPosition == null) {
+            if (_maskingItem == null || !_field.addMaskingItem(_position, _maskingItem)) {
+                return false;
+            }
+            _maskingItem = null;
+        } else {
+            if (!_field.removeMaskingItem(itemAtPosition)) {
+                return false;
+            }
+
+            MaskingItem previousItem = _maskingItem;
+            _maskingItem = itemAtPosition;
+
+            if (previousItem != null && !_field.addMaskingItem(_position, previousItem)) {
+                _maskingItem = previousItem;
+                _field.addMaskingItem(_position, itemAtPosition);
+                return false;
+            }
+        }
+
+        fireRobotAction();
+        return true;
+    }
+
+    /** Запрещает умения, которые нельзя применять во время маскировки. */
+    protected void ensureNotDisguised() {
+        if (isDisguised()) {
+            throw new IllegalStateException(
+                    "Замаскированный робот не может выполнять другие действия");
+        }
+    }
 
     /**
      * Получить емкость батареи
@@ -128,7 +191,7 @@ public class Robot
      */
     public void openCloseDoor(Direction direct) {
         // робот должен иметь заряд
-        if(amountOfCharge() > 0) {
+        if(amountOfCharge() > 0 && !isDisguised()) {
 
             Door door = _field.door(new MiddlePosition(this._position, direct));
             // перед роботом дверь
@@ -182,7 +245,7 @@ public class Robot
      */
     public void makeMove(Direction direct) {
         // робот должен иметь заряд
-        if(amountOfCharge() > 0) {
+        if(amountOfCharge() > 0 && !isDisguised()) {
 
             // роботу есть куда ходить и ему ничего не мешает
             if(moveIsPossible(direct)) {

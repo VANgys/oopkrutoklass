@@ -3,6 +3,7 @@ package brokenrobotgame.view;
 import brokenrobotgame.model.Battery;
 import brokenrobotgame.model.Door;
 import brokenrobotgame.model.GameModel;
+import brokenrobotgame.model.MaskingItem;
 import brokenrobotgame.model.Robot;
 import brokenrobotgame.model.events.RobotActionEvent;
 import brokenrobotgame.model.events.RobotActionListener;
@@ -155,6 +156,13 @@ public class GameFieldPanel extends JPanel implements KeyListener {
                     }
                 }
 
+                // Отрисовка предмета маскировки, лежащего в клетке.
+                MaskingItem maskingItem = _model.field().maskingItem(pos);
+                if (maskingItem != null) {
+                    lefTop = leftTopCell(pos);
+                    drawMaskingItem(g, maskingItem, lefTop);
+                }
+
                 // Отрисовка стен и дверей
                 Direction d = Direction.north();
                 for(int n = 1; n<=4; n++)
@@ -239,12 +247,24 @@ public class GameFieldPanel extends JPanel implements KeyListener {
      * Отрисовка робота
      */
     private void drawRobot(Graphics g, Robot robot, Point lefTop) {
-        g.setColor(Color.RED);
-
-        String str = "Р/" + robot.amountOfCharge();
-        g.drawString(str, lefTop.x+CELL_SIZE/8, lefTop.y+CELL_SIZE/4+FONT_HEIGHT);
-
+        if (robot.isDisguised()) {
+            g.setColor(new Color(80, 80, 80));
+            g.drawString(robot.maskingItem().symbol(),
+                    lefTop.x + CELL_SIZE / 3, lefTop.y + CELL_SIZE / 4 + FONT_HEIGHT);
+        } else {
+            g.setColor(Color.RED);
+            String str = "Р/" + robot.amountOfCharge();
+            g.drawString(str, lefTop.x + CELL_SIZE / 8, lefTop.y + CELL_SIZE / 4 + FONT_HEIGHT);
+        }
         g.setColor(Color.BLACK);   // восстанавливаем цвет пера
+    }
+
+    /** Отрисовка предмета маскировки, который можно подобрать. */
+    private void drawMaskingItem(Graphics g, MaskingItem item, Point lefTop) {
+        g.setColor(new Color(70, 70, 70));
+        g.drawString(item.symbol(),
+                lefTop.x + CELL_SIZE / 3, lefTop.y + CELL_SIZE / 4 + FONT_HEIGHT);
+        g.setColor(Color.BLACK);
     }
 
     /**
@@ -367,6 +387,25 @@ public class GameFieldPanel extends JPanel implements KeyListener {
      */
     @Override
     public void keyPressed(KeyEvent ke) {
+        if (ke.getKeyCode() == KeyEvent.VK_M) {
+            boolean changed = _model.robot().useMaskingItem();
+            if (changed) {
+                System.out.println(_model.robot().isDisguised()
+                        ? "Робот замаскировался под предмет: "
+                            + _model.robot().maskingItem().displayName()
+                        : "Робот снял маскировку и оставил предмет в клетке.");
+            } else {
+                System.out.println("В этой клетке нет предмета для маскировки.");
+            }
+            repaint();
+            return;
+        }
+
+        if (_model.robot().isDisguised()) {
+            System.out.println("Робот замаскирован. Нажмите M, чтобы снять маскировку.");
+            return;
+        }
+
         if(ke.isControlDown())
         {
             if(ke.getKeyCode() == KeyEvent.VK_UP) {         // откр/закр дверь сверху

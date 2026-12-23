@@ -248,6 +248,55 @@ public class GameField {
         return success;
     }
     
+    // ---------------------- Предметы маскировки ----------------------
+
+    /** Список предметов маскировки, находящихся на поле. */
+    private final ArrayList<MaskingItem> _maskingItemPool = new ArrayList<>();
+
+    /** Получить предмет маскировки в указанной клетке или null. */
+    public MaskingItem maskingItem(CellPosition pos) {
+        if (pos == null || !pos.isValid()) {
+            return null;
+        }
+        for (MaskingItem item : _maskingItemPool) {
+            if (item.position() != null && item.position().equals(pos)) {
+                return item;
+            }
+        }
+        return null;
+    }
+
+    /** Разместить предмет маскировки в клетке. */
+    public boolean addMaskingItem(CellPosition pos, MaskingItem item) {
+        if (pos == null || !pos.isValid()) {
+            throw new IllegalArgumentException("Некорректная позиция предмета маскировки");
+        }
+        if (item == null) {
+            throw new IllegalArgumentException("Предмет маскировки не может быть null");
+        }
+        if (item.field() != this) {
+            throw new IllegalArgumentException("Предмет создан для другого игрового поля");
+        }
+        if (_maskingItemPool.contains(item) || item.position() != null) {
+            return false;
+        }
+
+        boolean success = item.setPosition(pos);
+        if (success) {
+            _maskingItemPool.add(item);
+        }
+        return success;
+    }
+
+    /** Убрать предмет маскировки с поля (например, когда робот его подбирает). */
+    public boolean removeMaskingItem(MaskingItem item) {
+        boolean success = _maskingItemPool.remove(item);
+        if (success) {
+            item.setPosition(null);
+        }
+        return success;
+    }
+
     // ---------------------------- Очистка ----------------------------
 
     /**
@@ -263,7 +312,11 @@ public class GameField {
         for (Battery battery : _batteryPool) {
             battery.setPosition(null);
         }
+        for (MaskingItem item : _maskingItemPool) {
+            item.setPosition(null);
+        }
 
+        _maskingItemPool.clear();
         _doorPool.clear();
         _wallPool.clear();
         _batteryPool.clear();

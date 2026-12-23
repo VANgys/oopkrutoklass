@@ -61,7 +61,8 @@ public class BreakRobotGame extends JFrame {
         _controlHelp.setText(
                 "Стрелки — движение; Ctrl + стрелки — двери; Пробел — батарейка.\n" +
                 "Z — радиация; X — температура; C — закраска клетки " +
-                "(если соответствующее умение есть у робота)."
+                "(если соответствующее умение есть у робота).\n" +
+                "M — подобрать предмет маскировки или снять/сменить ее."
         );
         _controlHelp.setCaretPosition(0);
 
@@ -128,6 +129,10 @@ public class BreakRobotGame extends JFrame {
     }
 
     private void measureRadiation() {
+        if (_model.robot().isDisguised()) {
+            System.out.println("Замаскированный робот не может измерять радиацию.");
+            return;
+        }
         if (!(_model.robot() instanceof RadiationSensor)) {
             System.out.println("Текущему роботу недоступно измерение радиации.");
             return;
@@ -137,6 +142,10 @@ public class BreakRobotGame extends JFrame {
     }
 
     private void measureTemperature() {
+        if (_model.robot().isDisguised()) {
+            System.out.println("Замаскированный робот не может измерять температуру.");
+            return;
+        }
         if (!(_model.robot() instanceof TemperatureSensor)) {
             System.out.println("Текущему роботу недоступно измерение температуры.");
             return;
@@ -146,6 +155,10 @@ public class BreakRobotGame extends JFrame {
     }
 
     private void paintCurrentCell() {
+        if (_model.robot().isDisguised()) {
+            System.out.println("Замаскированный робот не может закрашивать клетки.");
+            return;
+        }
         if (!(_model.robot() instanceof CellPainter)) {
             System.out.println("Текущему роботу недоступна закраска клеток.");
             return;
