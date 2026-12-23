@@ -5,75 +5,94 @@ import brokenrobotgame.model.events.RobotActionListener;
 import brokenrobotgame.model.navigation.CellPosition;
 import brokenrobotgame.model.navigation.Direction;
 import brokenrobotgame.model.navigation.MiddlePosition;
+import java.util.Random;
 
 /**
- * GameModel - абстракция всей игры; генерирует стартовую обстановку; 
- * следит за роботом с целью определения конца игры
+ * GameModel - Г ГЎГ±ГІГ°Г ГЄГ¶ГЁГї ГўГ±ГҐГ© ГЁГЈГ°Г»; ГЈГҐГ­ГҐГ°ГЁГ°ГіГҐГІ Г±ГІГ Г°ГІГ®ГўГіГѕ Г®ГЎГ±ГІГ Г­Г®ГўГЄГі; 
+ * Г±Г«ГҐГ¤ГЁГІ Г§Г  Г°Г®ГЎГ®ГІГ®Г¬ Г± Г¶ГҐГ«ГјГѕ Г®ГЇГ°ГҐГ¤ГҐГ«ГҐГ­ГЁГї ГЄГ®Г­Г¶Г  ГЁГЈГ°Г»
  */
 public class GameModel {
 
-    // ----------------------- Игровое поле и робот на нем ------------------
+    // ----------------------- Г€ГЈГ°Г®ГўГ®ГҐ ГЇГ®Г«ГҐ ГЁ Г°Г®ГЎГ®ГІ Г­Г  Г­ГҐГ¬ ------------------
 
     /**
-     * Игровое поле
+     * Г€ГЈГ°Г®ГўГ®ГҐ ГЇГ®Г«ГҐ
      */
     GameField _field = new GameField();
 
     /**
-     * Получить игровое поле
+     * ГЏГ®Г«ГіГ·ГЁГІГј ГЁГЈГ°Г®ГўГ®ГҐ ГЇГ®Г«ГҐ
      */
     public GameField field(){
         return _field;
     }
 
     /**
-     * Получить робота на игровом поле
+     * ГЏГ®Г«ГіГ·ГЁГІГј Г°Г®ГЎГ®ГІГ  Г­Г  ГЁГЈГ°Г®ГўГ®Г¬ ГЇГ®Г«ГҐ
      */
     public Robot robot(){
         return _field.robot();
     }
 
     /**
-     * Начать игру
+     * ГЌГ Г·Г ГІГј ГЁГЈГ°Гі
      */
     public void start(){
-        // Создаем игровое поле
+        _gameOver = false;
         generateField();
-        
-        // Вдруг игра завершилась, еще не начавшись
+        System.out.println("New game started. Robot: " + robot().getClass().getSimpleName());
         identifyGameOver();
-        
-        // "Следим" за роботом
         _field.robot().addRobotActionListener(new RobotObserver());
     }
-    
-    // -------------------- Целевая позиция робота --------------------------
+
+    // -------------------- Г–ГҐГ«ГҐГўГ Гї ГЇГ®Г§ГЁГ¶ГЁГї Г°Г®ГЎГ®ГІГ  --------------------------
 
     /**
-     * Целевая позиция робота
+     * Г–ГҐГ«ГҐГўГ Гї ГЇГ®Г§ГЁГ¶ГЁГї Г°Г®ГЎГ®ГІГ 
      */
     CellPosition _targetPos;
 
+    private boolean _gameOver;
+
     /**
-     * Получить целевую позицию
+     * ГЏГ®Г«ГіГ·ГЁГІГј Г¶ГҐГ«ГҐГўГіГѕ ГЇГ®Г§ГЁГ¶ГЁГѕ
      */
     public CellPosition targetPosition(){
         return _targetPos;
     }
     
-    // ------------ Задаем обстановку и следим за окончанием игры ------------
+    // ------------ Г‡Г Г¤Г ГҐГ¬ Г®ГЎГ±ГІГ Г­Г®ГўГЄГі ГЁ Г±Г«ГҐГ¤ГЁГ¬ Г§Г  Г®ГЄГ®Г­Г·Г Г­ГЁГҐГ¬ ГЁГЈГ°Г» ------------
 
     /**
-     * Сгенерировать игровое поле
+     * Г‘ГЈГҐГ­ГҐГ°ГЁГ°Г®ГўГ ГІГј ГЁГЈГ°Г®ГўГ®ГҐ ГЇГ®Г«ГҐ
      */
     private void generateField(){
         _field.clear();
 
-        // Обстановка = робот+стены+батарейка на поле+двери
+        // ГЋГЎГ±ГІГ Г­Г®ГўГЄГ  = Г°Г®ГЎГ®ГІ+Г±ГІГҐГ­Г»+ГЎГ ГІГ Г°ГҐГ©ГЄГ  Г­Г  ГЇГ®Г«ГҐ+Г¤ГўГҐГ°ГЁ
 
         CellPosition robotPos = new CellPosition(3,3);
         Battery robotBattery = new Battery(_field,15,15);
-        _field.addRobot(robotPos, robotBattery);
+
+        Robot selectedRobot;
+        switch (new Random().nextInt(5)) {
+            case 0:
+                selectedRobot = new Robot(_field, robotBattery, robotPos);
+                break;
+            case 1:
+                selectedRobot = new RadiationRobot(_field, robotBattery, robotPos);
+                break;
+            case 2:
+                selectedRobot = new TemperatureRobot(_field, robotBattery, robotPos);
+                break;
+            case 3:
+                selectedRobot = new PainterRobot(_field, robotBattery, robotPos);
+                break;
+            default:
+                selectedRobot = new UniversalRobot(_field, robotBattery, robotPos);
+                break;
+        }
+        _field.addRobot(selectedRobot);
 
 
         _field.addWall(new MiddlePosition(robot().position(), Direction.east()), new WallPiece(_field));
@@ -85,33 +104,36 @@ public class GameModel {
         _field.addDoor(new MiddlePosition(new CellPosition(5, 4), Direction.east()), new Door(_field));
         _field.addDoor(new MiddlePosition(new CellPosition(1, 1), Direction.north()), new Door(_field));
 
-        // Целевая позиция рядом с роботом
+        // Г–ГҐГ«ГҐГўГ Гї ГЇГ®Г§ГЁГ¶ГЁГї Г°ГїГ¤Г®Г¬ Г± Г°Г®ГЎГ®ГІГ®Г¬
         _targetPos = robot().position().next(Direction.west());
     }
 
     /**
-     * Проверить, не закончилась ли игра
+     * ГЏГ°Г®ГўГҐГ°ГЁГІГј, Г­ГҐ Г§Г ГЄГ®Г­Г·ГЁГ«Г Г±Гј Г«ГЁ ГЁГЈГ°Г 
      */
     private void identifyGameOver(){
-        
-        if(robot().position().equals(_targetPos))
-        {
-            System.out.println("You reach target position!!!");
+        if (_gameOver) {
+            return;
         }
-        else if(robot().amountOfCharge()==0)
-        {
-            System.out.println("You amount of charge is null!!!");
+
+        if(robot().position().equals(_targetPos)) {
+            _gameOver = true;
+            System.out.println("You reached the target position. You win!");
+        }
+        else if(robot().amountOfCharge() == 0) {
+            _gameOver = true;
+            System.out.println("The robot has run out of charge. Game over.");
         }
     }
 
     /**
-     * Класс слушателя за роботом
+     * ГЉГ«Г Г±Г± Г±Г«ГіГёГ ГІГҐГ«Гї Г§Г  Г°Г®ГЎГ®ГІГ®Г¬
      */
     private class RobotObserver implements RobotActionListener{
 
-        /** Обработать событие передвижения робота
+        /** ГЋГЎГ°Г ГЎГ®ГІГ ГІГј Г±Г®ГЎГ»ГІГЁГҐ ГЇГҐГ°ГҐГ¤ГўГЁГ¦ГҐГ­ГЁГї Г°Г®ГЎГ®ГІГ 
          *
-         * @param e - событие, связанное с передвижением робота
+         * @param e - Г±Г®ГЎГ»ГІГЁГҐ, Г±ГўГїГ§Г Г­Г­Г®ГҐ Г± ГЇГҐГ°ГҐГ¤ГўГЁГ¦ГҐГ­ГЁГҐГ¬ Г°Г®ГЎГ®ГІГ 
          */
         @Override
         public void robotMakedMove(RobotActionEvent e) {

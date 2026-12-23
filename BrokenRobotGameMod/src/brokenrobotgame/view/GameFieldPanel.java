@@ -1,6 +1,9 @@
 package brokenrobotgame.view;
 
 import brokenrobotgame.model.Battery;
+import brokenrobotgame.model.CellPainter;
+import brokenrobotgame.model.RadiationSensor;
+import brokenrobotgame.model.TemperatureSensor;
 import brokenrobotgame.model.Door;
 import brokenrobotgame.model.GameModel;
 import brokenrobotgame.model.Robot;
@@ -21,54 +24,54 @@ import javax.swing.JPanel;
 import javax.swing.Timer;
 
 /**
- * Панель игрового поля
+ * ГЏГ Г­ГҐГ«Гј ГЁГЈГ°Г®ГўГ®ГЈГ® ГЇГ®Г«Гї
  */
 public class GameFieldPanel extends JPanel implements KeyListener {
 
-    // ------------------------------ Модель игры ------------------------------
+    // ------------------------------ ГЊГ®Г¤ГҐГ«Гј ГЁГЈГ°Г» ------------------------------
 
     /**
-     * Модель игры
+     * ГЊГ®Г¤ГҐГ«Гј ГЁГЈГ°Г»
      */
     private GameModel _model;
 
-    // ------------------------------ Мерцание батареек ------------------------
+    // ------------------------------ ГЊГҐГ°Г¶Г Г­ГЁГҐ ГЎГ ГІГ Г°ГҐГҐГЄ ------------------------
 
     /**
-     * Представления батареек, по одному на каждую модель батарейки
+     * ГЏГ°ГҐГ¤Г±ГІГ ГўГ«ГҐГ­ГЁГї ГЎГ ГІГ Г°ГҐГҐГЄ, ГЇГ® Г®Г¤Г­Г®Г¬Гі Г­Г  ГЄГ Г¦Г¤ГіГѕ Г¬Г®Г¤ГҐГ«Гј ГЎГ ГІГ Г°ГҐГ©ГЄГЁ
      */
     private final Map<Battery, BatteryView> _batteryViews = new HashMap<>();
 
     /**
-     * Таймер, который периодически переключает мерцание батареек
+     * Г’Г Г©Г¬ГҐГ°, ГЄГ®ГІГ®Г°Г»Г© ГЇГҐГ°ГЁГ®Г¤ГЁГ·ГҐГ±ГЄГЁ ГЇГҐГ°ГҐГЄГ«ГѕГ·Г ГҐГІ Г¬ГҐГ°Г¶Г Г­ГЁГҐ ГЎГ ГІГ Г°ГҐГҐГЄ
      */
     private final Timer _blinkTimer;
 
     /**
-     * Период мерцания в миллисекундах
+     * ГЏГҐГ°ГЁГ®Г¤ Г¬ГҐГ°Г¶Г Г­ГЁГї Гў Г¬ГЁГ«Г«ГЁГ±ГҐГЄГіГ­Г¤Г Гµ
      */
     private static final int BLINK_PERIOD = 500;
 
-    // ------------------------------ Размеры ---------------------------------
+    // ------------------------------ ГђГ Г§Г¬ГҐГ°Г» ---------------------------------
 
     private static final int CELL_SIZE = 30;
     private static final int GAP = 2;
     private static final int FONT_HEIGHT = 15;
 
-    // ------------------------- Цветовое оформление ---------------------------
+    // ------------------------- Г–ГўГҐГІГ®ГўГ®ГҐ Г®ГґГ®Г°Г¬Г«ГҐГ­ГЁГҐ ---------------------------
 
     private static final Color BACKGROUND_COLOR = new Color(175, 255, 175);
     private static final Color GRID_COLOR = Color.GREEN;
 
 
-    /** Конструктор панели игрового поля
+    /** ГЉГ®Г­Г±ГІГ°ГіГЄГІГ®Г° ГЇГ Г­ГҐГ«ГЁ ГЁГЈГ°Г®ГўГ®ГЈГ® ГЇГ®Г«Гї
      *
-     * @param model модель игры
+     * @param model Г¬Г®Г¤ГҐГ«Гј ГЁГЈГ°Г»
      */
     public GameFieldPanel(GameModel model){
         _model = model;
 
-        // Инициализация графики
+        // Г€Г­ГЁГ¶ГЁГ Г«ГЁГ§Г Г¶ГЁГї ГЈГ°Г ГґГЁГЄГЁ
         int width = 2*GAP + CELL_SIZE * _model.field().width();
         int height = 2*GAP + CELL_SIZE * _model.field().height();
         setPreferredSize(new Dimension(width, height));
@@ -77,7 +80,7 @@ public class GameFieldPanel extends JPanel implements KeyListener {
         _model.robot().addRobotActionListener(new GameFieldPanel.RepaintByAction());
         addKeyListener(this);
 
-        // Таймер мерцания батареек (javax.swing.Timer вызывает обработчик в потоке Swing)
+        // Г’Г Г©Г¬ГҐГ° Г¬ГҐГ°Г¶Г Г­ГЁГї ГЎГ ГІГ Г°ГҐГҐГЄ (javax.swing.Timer ГўГ»Г§Г»ГўГ ГҐГІ Г®ГЎГ°Г ГЎГ®ГІГ·ГЁГЄ Гў ГЇГ®ГІГ®ГЄГҐ Swing)
         _blinkTimer = new Timer(BLINK_PERIOD, e -> {
             for (BatteryView view : _batteryViews.values()) {
                 view.blink();
@@ -88,9 +91,9 @@ public class GameFieldPanel extends JPanel implements KeyListener {
     }
 
     /**
-     * Установить модель игры
+     * Г“Г±ГІГ Г­Г®ГўГЁГІГј Г¬Г®Г¤ГҐГ«Гј ГЁГЈГ°Г»
      *
-     * @param model модель игры
+     * @param model Г¬Г®Г¤ГҐГ«Гј ГЁГЈГ°Г»
      */
     public void setModel(GameModel model) {
         _model = model;
@@ -98,10 +101,10 @@ public class GameFieldPanel extends JPanel implements KeyListener {
         _model.robot().addRobotActionListener(new RepaintByAction());
     }
 
-    /** Получить представление батарейки (создать, если его ещё нет)
+    /** ГЏГ®Г«ГіГ·ГЁГІГј ГЇГ°ГҐГ¤Г±ГІГ ГўГ«ГҐГ­ГЁГҐ ГЎГ ГІГ Г°ГҐГ©ГЄГЁ (Г±Г®Г§Г¤Г ГІГј, ГҐГ±Г«ГЁ ГҐГЈГ® ГҐГ№Вё Г­ГҐГІ)
      *
-     * @param battery модель батарейки
-     * @return представление батарейки
+     * @param battery Г¬Г®Г¤ГҐГ«Гј ГЎГ ГІГ Г°ГҐГ©ГЄГЁ
+     * @return ГЇГ°ГҐГ¤Г±ГІГ ГўГ«ГҐГ­ГЁГҐ ГЎГ ГІГ Г°ГҐГ©ГЄГЁ
      */
     private BatteryView batteryView(Battery battery) {
         BatteryView view = _batteryViews.get(battery);
@@ -113,26 +116,27 @@ public class GameFieldPanel extends JPanel implements KeyListener {
     }
 
     /**
-     * Отрисовка игрового поля
+     * ГЋГІГ°ГЁГ±Г®ГўГЄГ  ГЁГЈГ°Г®ГўГ®ГЈГ® ГЇГ®Г«Гї
      */
     @Override
     public void paintComponent(Graphics g) {
 
-        // Отрисовка фона
+        // ГЋГІГ°ГЁГ±Г®ГўГЄГ  ГґГ®Г­Г 
         int width  = getWidth();
         int height = getHeight();
         g.setColor(BACKGROUND_COLOR);
         g.fillRect(0, 0, width, height);
-        g.setColor(Color.BLACK);   // восстанавливаем цвет пера
+        drawPaintedCells(g);
+        g.setColor(Color.BLACK);   // ГўГ®Г±Г±ГІГ Г­Г ГўГ«ГЁГўГ ГҐГ¬ Г¶ГўГҐГІ ГЇГҐГ°Г 
 
-        // Отрисовка сетки
+        // ГЋГІГ°ГЁГ±Г®ГўГЄГ  Г±ГҐГІГЄГЁ
         darwGrid(g);
 
-        // Отрисовка робота
+        // ГЋГІГ°ГЁГ±Г®ГўГЄГ  Г°Г®ГЎГ®ГІГ 
         Point lefTop = leftTopCell(_model.robot().position());
         drawRobot(g, _model.robot(), lefTop);
 
-        // Отрисовка остальных юнитов, стен и дверей
+        // ГЋГІГ°ГЁГ±Г®ГўГЄГ  Г®Г±ГІГ Г«ГјГ­Г»Гµ ГѕГ­ГЁГІГ®Гў, Г±ГІГҐГ­ ГЁ Г¤ГўГҐГ°ГҐГ©
         CellPosition pos = new  CellPosition(1,1);
         Direction direct = Direction.east();
         boolean isPostLastColumn;
@@ -141,7 +145,7 @@ public class GameFieldPanel extends JPanel implements KeyListener {
             boolean isPostLastRow;
             do
             {
-                // Отрисовка батарейки (только в видимой фазе мерцания)
+                // ГЋГІГ°ГЁГ±Г®ГўГЄГ  ГЎГ ГІГ Г°ГҐГ©ГЄГЁ (ГІГ®Г«ГјГЄГ® Гў ГўГЁГ¤ГЁГ¬Г®Г© ГґГ Г§ГҐ Г¬ГҐГ°Г¶Г Г­ГЁГї)
                 Battery battery = _model.field().battery(pos);
                 if(battery != null)
                 {
@@ -153,14 +157,14 @@ public class GameFieldPanel extends JPanel implements KeyListener {
                     }
                 }
 
-                // Отрисовка стен и дверей
+                // ГЋГІГ°ГЁГ±Г®ГўГЄГ  Г±ГІГҐГ­ ГЁ Г¤ГўГҐГ°ГҐГ©
                 Direction d = Direction.north();
                 for(int n = 1; n<=4; n++)
                 {
                     d = d.clockwise();
                     MiddlePosition mpos = new MiddlePosition(pos, d);
 
-                    if(_model.field().isWall(mpos))      // Отрисовка стены
+                    if(_model.field().isWall(mpos))      // ГЋГІГ°ГЁГ±Г®ГўГЄГ  Г±ГІГҐГ­Г»
                     {
                         lefTop = leftTopCell(mpos);
                         drawWall(g, lefTop, mpos.direction());
@@ -169,7 +173,7 @@ public class GameFieldPanel extends JPanel implements KeyListener {
                     else
                     {
                         Door door = _model.field().door(mpos);
-                        if(door != null)                 // Отрисовка двери
+                        if(door != null)                 // ГЋГІГ°ГЁГ±Г®ГўГЄГ  Г¤ГўГҐГ°ГЁ
                         {
                             lefTop = leftTopCell(mpos);
                             drawDoor(g, door, lefTop);
@@ -189,27 +193,45 @@ public class GameFieldPanel extends JPanel implements KeyListener {
         }
         while( !isPostLastColumn );
 
-        // Отрисовка целевой позиции
+        // ГЋГІГ°ГЁГ±Г®ГўГЄГ  Г¶ГҐГ«ГҐГўГ®Г© ГЇГ®Г§ГЁГ¶ГЁГЁ
         lefTop = leftTopCell(_model.targetPosition());
         drawTargetPosition(g, lefTop);
     }
 
     /**
-     * Отрисовка сетки игрового поля
+     * ГЋГІГ°ГЁГ±Г®ГўГЄГ  Г±ГҐГІГЄГЁ ГЁГЈГ°Г®ГўГ®ГЈГ® ГЇГ®Г«Гї
      */
+    private void drawPaintedCells(Graphics g) {
+        if (!(_model.robot() instanceof CellPainter)) {
+            return;
+        }
+
+        CellPainter painter = (CellPainter) _model.robot();
+        g.setColor(new Color(255, 220, 120));
+        for (int row = 1; row <= _model.field().height(); row++) {
+            for (int column = 1; column <= _model.field().width(); column++) {
+                CellPosition position = new CellPosition(row, column);
+                if (painter.isCellPainted(position)) {
+                    Point topLeft = leftTopCell(position);
+                    g.fillRect(topLeft.x + 1, topLeft.y + 1, CELL_SIZE - 1, CELL_SIZE - 1);
+                }
+            }
+        }
+    }
+
     private void darwGrid(Graphics g) {
         int width  = getWidth();
         int height = getHeight();
 
         g.setColor(GRID_COLOR);
 
-        for(int i = 1; i <= _model.field().width()+1; i++)  // вертикальные линии
+        for(int i = 1; i <= _model.field().width()+1; i++)  // ГўГҐГ°ГІГЁГЄГ Г«ГјГ­Г»ГҐ Г«ГЁГ­ГЁГЁ
         {
             int x = GAP + CELL_SIZE*(i-1);
             g.drawLine(x, 0, x, height);
         }
 
-        for(int i = 1; i <= _model.field().width()+1; i++)  // горизонтальные линии
+        for(int i = 1; i <= _model.field().width()+1; i++)  // ГЈГ®Г°ГЁГ§Г®Г­ГІГ Г«ГјГ­Г»ГҐ Г«ГЁГ­ГЁГЁ
         {
             int y = GAP + CELL_SIZE*(i-1);
             g.drawLine(0, y, width, y);
@@ -218,31 +240,31 @@ public class GameFieldPanel extends JPanel implements KeyListener {
     }
 
     /**
-     * Отрисовка робота
+     * ГЋГІГ°ГЁГ±Г®ГўГЄГ  Г°Г®ГЎГ®ГІГ 
      */
     private void drawRobot(Graphics g, Robot robot, Point lefTop) {
         g.setColor(Color.RED);
 
-        String str = "Р/" + robot.amountOfCharge();
+        String str = "Гђ/" + robot.amountOfCharge();
         g.drawString(str, lefTop.x+CELL_SIZE/8, lefTop.y+CELL_SIZE/4+FONT_HEIGHT);
 
-        g.setColor(Color.BLACK);   // восстанавливаем цвет пера
+        g.setColor(Color.BLACK);   // ГўГ®Г±Г±ГІГ Г­Г ГўГ«ГЁГўГ ГҐГ¬ Г¶ГўГҐГІ ГЇГҐГ°Г 
     }
 
     /**
-     * Отрисовка батареи
+     * ГЋГІГ°ГЁГ±Г®ГўГЄГ  ГЎГ ГІГ Г°ГҐГЁ
      */
     private void drawBattery(Graphics g, Battery battery, Point lefTop) {
         g.setColor(Color.RED);
 
-        String str = "Б/" + battery.amountOfCharge();
+        String str = "ГЃ/" + battery.amountOfCharge();
         g.drawString(str, lefTop.x+CELL_SIZE/8, lefTop.y+CELL_SIZE/4+FONT_HEIGHT);
 
-        g.setColor(Color.BLACK);   // восстанавливаем цвет пера
+        g.setColor(Color.BLACK);   // ГўГ®Г±Г±ГІГ Г­Г ГўГ«ГЁГўГ ГҐГ¬ Г¶ГўГҐГІ ГЇГҐГ°Г 
     }
 
     /**
-     * Отрисовка стены
+     * ГЋГІГ°ГЁГ±Г®ГўГЄГ  Г±ГІГҐГ­Г»
      */
     private void drawWall(Graphics g, Point lefTop, Direction direct) {
         g.setColor(Color.RED);
@@ -256,60 +278,60 @@ public class GameFieldPanel extends JPanel implements KeyListener {
             g.drawLine(lefTop.x, lefTop.y, lefTop.x+CELL_SIZE, lefTop.y);
         }
 
-        g.setColor(Color.BLACK);   // восстанавливаем цвет пера
+        g.setColor(Color.BLACK);   // ГўГ®Г±Г±ГІГ Г­Г ГўГ«ГЁГўГ ГҐГ¬ Г¶ГўГҐГІ ГЇГҐГ°Г 
     }
 
     /**
-     * Отрисовка целевой позиции
+     * ГЋГІГ°ГЁГ±Г®ГўГЄГ  Г¶ГҐГ«ГҐГўГ®Г© ГЇГ®Г§ГЁГ¶ГЁГЁ
      */
     private void drawTargetPosition(Graphics g, Point lefTop) {
         g.setColor(Color.RED);
 
-        g.drawString("Ц", lefTop.x+CELL_SIZE/3, lefTop.y+CELL_SIZE/4+FONT_HEIGHT);
+        g.drawString("Г–", lefTop.x+CELL_SIZE/3, lefTop.y+CELL_SIZE/4+FONT_HEIGHT);
 
-        g.setColor(Color.BLACK);   // восстанавливаем цвет пера
+        g.setColor(Color.BLACK);   // ГўГ®Г±Г±ГІГ Г­Г ГўГ«ГЁГўГ ГҐГ¬ Г¶ГўГҐГІ ГЇГҐГ°Г 
     }
 
     /**
-     * Отрисовка двери
+     * ГЋГІГ°ГЁГ±Г®ГўГЄГ  Г¤ГўГҐГ°ГЁ
      */
     private void drawDoor(Graphics g, Door door, Point lefTop) {
         g.setColor(Color.BLUE);
 
         Direction direct = door.position().direction();
 
-        if(direct.equals(Direction.west()) || direct.equals(Direction.east()))  // гор. дверь
+        if(direct.equals(Direction.west()) || direct.equals(Direction.east()))  // ГЈГ®Г°. Г¤ГўГҐГ°Гј
         {
-            if(!door.isOpen())  // дверь закрытая
+            if(!door.isOpen())  // Г¤ГўГҐГ°Гј Г§Г ГЄГ°Г»ГІГ Гї
             {
                 g.drawLine(lefTop.x, lefTop.y, lefTop.x, lefTop.y+CELL_SIZE);
             }
-            else                // дверь открытая
+            else                // Г¤ГўГҐГ°Гј Г®ГІГЄГ°Г»ГІГ Гї
             {
                 g.drawLine(lefTop.x, lefTop.y, lefTop.x, lefTop.y+CELL_SIZE/5);
                 g.drawLine(lefTop.x, lefTop.y+4*CELL_SIZE/5, lefTop.x, lefTop.y+CELL_SIZE);
             }
         }
-        else    // верт. дверь
+        else    // ГўГҐГ°ГІ. Г¤ГўГҐГ°Гј
         {
-            if(!door.isOpen())  // дверь закрытая
+            if(!door.isOpen())  // Г¤ГўГҐГ°Гј Г§Г ГЄГ°Г»ГІГ Гї
             {
                 g.drawLine(lefTop.x, lefTop.y, lefTop.x+CELL_SIZE, lefTop.y);
             }
-            else                // дверь открытая
+            else                // Г¤ГўГҐГ°Гј Г®ГІГЄГ°Г»ГІГ Гї
             {
                 g.drawLine(lefTop.x, lefTop.y, lefTop.x+CELL_SIZE/5, lefTop.y);
                 g.drawLine(lefTop.x+4*CELL_SIZE/5, lefTop.y, lefTop.x+CELL_SIZE, lefTop.y);
             }
         }
 
-        g.setColor(Color.BLACK);   // восстанавливаем цвет пера
+        g.setColor(Color.BLACK);   // ГўГ®Г±Г±ГІГ Г­Г ГўГ«ГЁГўГ ГҐГ¬ Г¶ГўГҐГІ ГЇГҐГ°Г 
     }
 
-    /** Вычисление левой верхней точки клетки для отрисовки
+    /** Г‚Г»Г·ГЁГ±Г«ГҐГ­ГЁГҐ Г«ГҐГўГ®Г© ГўГҐГ°ГµГ­ГҐГ© ГІГ®Г·ГЄГЁ ГЄГ«ГҐГІГЄГЁ Г¤Г«Гї Г®ГІГ°ГЁГ±Г®ГўГЄГЁ
      *
-     * @param pos позиция клетки
-     * @return точка левого верхнего угла клетки
+     * @param pos ГЇГ®Г§ГЁГ¶ГЁГї ГЄГ«ГҐГІГЄГЁ
+     * @return ГІГ®Г·ГЄГ  Г«ГҐГўГ®ГЈГ® ГўГҐГ°ГµГ­ГҐГЈГ® ГіГЈГ«Г  ГЄГ«ГҐГІГЄГЁ
      */
     private Point leftTopCell(CellPosition pos) {
 
@@ -319,10 +341,10 @@ public class GameFieldPanel extends JPanel implements KeyListener {
         return new Point(left, top);
     }
 
-    /** Вычисление левой верхней точки позиции на стыке двух ячеек
+    /** Г‚Г»Г·ГЁГ±Г«ГҐГ­ГЁГҐ Г«ГҐГўГ®Г© ГўГҐГ°ГµГ­ГҐГ© ГІГ®Г·ГЄГЁ ГЇГ®Г§ГЁГ¶ГЁГЁ Г­Г  Г±ГІГ»ГЄГҐ Г¤ГўГіГµ ГїГ·ГҐГҐГЄ
      *
-     * @param mpos позиция между клетками
-     * @return точка левого верхнего угла позиции на стыке двух ячеек
+     * @param mpos ГЇГ®Г§ГЁГ¶ГЁГї Г¬ГҐГ¦Г¤Гі ГЄГ«ГҐГІГЄГ Г¬ГЁ
+     * @return ГІГ®Г·ГЄГ  Г«ГҐГўГ®ГЈГ® ГўГҐГ°ГµГ­ГҐГЈГ® ГіГЈГ«Г  ГЇГ®Г§ГЁГ¶ГЁГЁ Г­Г  Г±ГІГ»ГЄГҐ Г¤ГўГіГµ ГїГ·ГҐГҐГЄ
      */
     private Point leftTopCell(MiddlePosition mpos) {
 
@@ -345,43 +367,55 @@ public class GameFieldPanel extends JPanel implements KeyListener {
     }
 
     /**
-     * Обработка события нажатия клавиши
+     * ГЋГЎГ°Г ГЎГ®ГІГЄГ  Г±Г®ГЎГ»ГІГЁГї Г­Г Г¦Г ГІГЁГї ГЄГ«Г ГўГЁГёГЁ
      */
     @Override
     public void keyPressed(KeyEvent ke) {
         if(ke.isControlDown())
         {
-            if(ke.getKeyCode() == KeyEvent.VK_UP) {         // откр/закр дверь сверху
+            if(ke.getKeyCode() == KeyEvent.VK_UP) {         // Г®ГІГЄГ°/Г§Г ГЄГ° Г¤ГўГҐГ°Гј Г±ГўГҐГ°ГµГі
                 _model.robot().openCloseDoor(Direction.north());
             }
-            else if(ke.getKeyCode() == KeyEvent.VK_DOWN) {  // откр/закр дверь снизу
+            else if(ke.getKeyCode() == KeyEvent.VK_DOWN) {  // Г®ГІГЄГ°/Г§Г ГЄГ° Г¤ГўГҐГ°Гј Г±Г­ГЁГ§Гі
                 _model.robot().openCloseDoor(Direction.south());
             }
-            else if(ke.getKeyCode() == KeyEvent.VK_LEFT) {  // откр/закр дверь слева
+            else if(ke.getKeyCode() == KeyEvent.VK_LEFT) {  // Г®ГІГЄГ°/Г§Г ГЄГ° Г¤ГўГҐГ°Гј Г±Г«ГҐГўГ 
                 _model.robot().openCloseDoor(Direction.west());
             }
-            else if(ke.getKeyCode() == KeyEvent.VK_RIGHT) { // откр/закр дверь справа
+            else if(ke.getKeyCode() == KeyEvent.VK_RIGHT) { // Г®ГІГЄГ°/Г§Г ГЄГ° Г¤ГўГҐГ°Гј Г±ГЇГ°Г ГўГ 
                 _model.robot().openCloseDoor(Direction.east());
             }
         } else {
-            if(ke.getKeyCode() == KeyEvent.VK_UP) {         // перемещаемся вверх
+            if(ke.getKeyCode() == KeyEvent.VK_UP) {         // ГЇГҐГ°ГҐГ¬ГҐГ№Г ГҐГ¬Г±Гї ГўГўГҐГ°Гµ
                 _model.robot().makeMove(Direction.north());
             }
-            else if(ke.getKeyCode() == KeyEvent.VK_DOWN) {  // перемещаемся вниз
+            else if(ke.getKeyCode() == KeyEvent.VK_DOWN) {  // ГЇГҐГ°ГҐГ¬ГҐГ№Г ГҐГ¬Г±Гї ГўГ­ГЁГ§
                 _model.robot().makeMove(Direction.south());
             }
-            else if(ke.getKeyCode() == KeyEvent.VK_LEFT) {  // перемещаемся влево
+            else if(ke.getKeyCode() == KeyEvent.VK_LEFT) {  // ГЇГҐГ°ГҐГ¬ГҐГ№Г ГҐГ¬Г±Гї ГўГ«ГҐГўГ®
                 _model.robot().makeMove(Direction.west());
             }
-            else if(ke.getKeyCode() == KeyEvent.VK_RIGHT) { // перемещаемся вправо
+            else if(ke.getKeyCode() == KeyEvent.VK_RIGHT) { // ГЇГҐГ°ГҐГ¬ГҐГ№Г ГҐГ¬Г±Гї ГўГЇГ°Г ГўГ®
                 _model.robot().makeMove(Direction.east());
             }
-            else if(ke.getKeyCode() == KeyEvent.VK_SPACE) { // берем батарейку
+            else if(ke.getKeyCode() == KeyEvent.VK_SPACE) { // ГЎГҐГ°ГҐГ¬ ГЎГ ГІГ Г°ГҐГ©ГЄГі
                 Battery battery = _model.field().battery(_model.robot().position());
                 if(battery != null)
                 {
                     _model.robot().useBattery();
                 }
+            }
+            else if (ke.getKeyCode() == KeyEvent.VK_Z
+                    && _model.robot() instanceof RadiationSensor) {
+                ((RadiationSensor) _model.robot()).measureRadiation();
+            }
+            else if (ke.getKeyCode() == KeyEvent.VK_X
+                    && _model.robot() instanceof TemperatureSensor) {
+                ((TemperatureSensor) _model.robot()).measureTemperature();
+            }
+            else if (ke.getKeyCode() == KeyEvent.VK_C
+                    && _model.robot() instanceof CellPainter) {
+                ((CellPainter) _model.robot()).paintCell();
             }
         }
     }
@@ -391,7 +425,7 @@ public class GameFieldPanel extends JPanel implements KeyListener {
     }
 
     /**
-     * Слушатель событий робота
+     * Г‘Г«ГіГёГ ГІГҐГ«Гј Г±Г®ГЎГ»ГІГЁГ© Г°Г®ГЎГ®ГІГ 
      */
     private class RepaintByAction implements RobotActionListener{
 
