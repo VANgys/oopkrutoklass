@@ -4,52 +4,52 @@ import brokenrobotgame.model.navigation.Direction;
 import brokenrobotgame.model.navigation.MiddlePosition;
 
 /**
- * Участок стены длиной не более одной ячейки
+ * РЈС‡Р°СЃС‚РѕРє СЃС‚РµРЅС‹ РґР»РёРЅРѕР№ РЅРµ Р±РѕР»РµРµ РѕРґРЅРѕР№ СЏС‡РµР№РєРё
  */
 public class WallPiece
 {
-    // ------------------- Устанавливаем связь с игровым полем -----------------
+    // ------------------- РЈСЃС‚Р°РЅР°РІР»РёРІР°РµРј СЃРІСЏР·СЊ СЃ РёРіСЂРѕРІС‹Рј РїРѕР»РµРј -----------------
 
     /**
-     * Игровое поле
+     * РРіСЂРѕРІРѕРµ РїРѕР»Рµ
      */
     private GameField _field;
 
-    /** Конструктор участка стены
+    /** РљРѕРЅСЃС‚СЂСѓРєС‚РѕСЂ СѓС‡Р°СЃС‚РєР° СЃС‚РµРЅС‹
      *
-     * @param field - игровое поле
+     * @param field - РёРіСЂРѕРІРѕРµ РїРѕР»Рµ
      */
     public WallPiece(GameField field) {
         _field = field;
     }
 
     /**
-     * Удалить стену с игрового поля
+     * РЈРґР°Р»РёС‚СЊ СЃС‚РµРЅСѓ СЃ РёРіСЂРѕРІРѕРіРѕ РїРѕР»СЏ
      */
     void removeFromField() {
         _field = null;
         _position = null;
     }
 
-    // ----------------------- Позиция стены -------------------------
+    // ----------------------- РџРѕР·РёС†РёСЏ СЃС‚РµРЅС‹ -------------------------
 
     /**
-     * Позиция стены
+     * РџРѕР·РёС†РёСЏ СЃС‚РµРЅС‹
      */
     private MiddlePosition _position;
 
     /**
-     * Получить позицию стены
+     * РџРѕР»СѓС‡РёС‚СЊ РїРѕР·РёС†РёСЋ СЃС‚РµРЅС‹
      */
     public MiddlePosition position() { return _position; }
 
-    /** Установить позицию стены
+    /** РЈСЃС‚Р°РЅРѕРІРёС‚СЊ РїРѕР·РёС†РёСЋ СЃС‚РµРЅС‹
      *
-     * @param pos - позиция
-     * @return успешность установления позиции
+     * @param pos - РїРѕР·РёС†РёСЏ
+     * @return СѓСЃРїРµС€РЅРѕСЃС‚СЊ СѓСЃС‚Р°РЅРѕРІР»РµРЅРёСЏ РїРѕР·РёС†РёРё
      */
     boolean setPosition(MiddlePosition pos){
-        if(!_field.isWall(pos) && (_field.door(pos) == null))    // позиция свободна
+        if(!_field.isWall(pos) && (_field.door(pos) == null))    // РїРѕР·РёС†РёСЏ СЃРІРѕР±РѕРґРЅР°
         {
             _position = pos;
             return true;
@@ -58,15 +58,15 @@ public class WallPiece
         return false;
     }
     
-    // ----------------------- Ориентация стены -------------------------
+    // ----------------------- РћСЂРёРµРЅС‚Р°С†РёСЏ СЃС‚РµРЅС‹ -------------------------
 
     public  static final int VERTICAL = 1; 
     public  static final int HORIZONTAL = 2;
 
-    /** Получить ориентацию стены
+    /** РџРѕР»СѓС‡РёС‚СЊ РѕСЂРёРµРЅС‚Р°С†РёСЋ СЃС‚РµРЅС‹
      *
-     * @return ориентация стены
-     * @throws RuntimeException если у стены некорректная ориентация
+     * @return РѕСЂРёРµРЅС‚Р°С†РёСЏ СЃС‚РµРЅС‹
+     * @throws RuntimeException РµСЃР»Рё Сѓ СЃС‚РµРЅС‹ РЅРµРєРѕСЂСЂРµРєС‚РЅР°СЏ РѕСЂРёРµРЅС‚Р°С†РёСЏ
      */
     public int orientation()
     {
@@ -75,13 +75,13 @@ public class WallPiece
         if(direct.equals(Direction.south()) || direct.equals(Direction.north()))   return VERTICAL;
         if(direct.equals(Direction.west()) || direct.equals(Direction.east()))     return HORIZONTAL;
 
-        throw new RuntimeException("Некорректная ориентация у стены");
+        throw new RuntimeException("РќРµРєРѕСЂСЂРµРєС‚РЅР°СЏ РѕСЂРёРµРЅС‚Р°С†РёСЏ Сѓ СЃС‚РµРЅС‹");
     }
 
-    /** Эквивалентность двух участков стены
+    /** Р­РєРІРёРІР°Р»РµРЅС‚РЅРѕСЃС‚СЊ РґРІСѓС… СѓС‡Р°СЃС‚РєРѕРІ СЃС‚РµРЅС‹
      *
-     * @param other второй участок стены (другой объект)
-     * @return true - участки равны, false - нет
+     * @param other РІС‚РѕСЂРѕР№ СѓС‡Р°СЃС‚РѕРє СЃС‚РµРЅС‹ (РґСЂСѓРіРѕР№ РѕР±СЉРµРєС‚)
+     * @return true - СѓС‡Р°СЃС‚РєРё СЂР°РІРЅС‹, false - РЅРµС‚
      */
     @Override
     public boolean equals(Object other){

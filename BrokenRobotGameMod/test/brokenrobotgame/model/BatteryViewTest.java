@@ -44,7 +44,7 @@ class BatteryViewTest {
 
         for (int i = 1; i <= 6; i++) {
             view.blink();
-            assertEquals(i % 2 == 0, view.isVisible(), "øàã " + i);
+            assertEquals(i % 2 == 0, view.isVisible(), "ÑˆÐ°Ð³ " + i);
         }
     }
 
