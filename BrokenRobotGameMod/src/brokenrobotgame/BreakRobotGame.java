@@ -29,14 +29,14 @@ public class BreakRobotGame extends JFrame {
     //============================================================== constructor
     public BreakRobotGame() {
         
-        this.setTitle("Сломанный робот");
+        this.setTitle("РЎР»РѕРјР°РЅРЅС‹Р№ СЂРѕР±РѕС‚");
         
         _model = new GameModel();
         _model.start();
         _gamePanel = new GameFieldPanel(_model);
         
         //... Create button and check box.
-        JButton newGameBtn = new JButton("Новая игра");
+        JButton newGameBtn = new JButton("РќРѕРІР°СЏ РёРіСЂР°");
         newGameBtn.setFocusable(false);
         newGameBtn.addActionListener(new ActionNewGame());
         
@@ -52,7 +52,7 @@ public class BreakRobotGame extends JFrame {
         
         //... Set this window's characteristics.
         setContentPane(content);
-        setTitle("Сломанный робот");
+        setTitle("РЎР»РѕРјР°РЅРЅС‹Р№ СЂРѕР±РѕС‚");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         pack();
         setLocationRelativeTo(null);

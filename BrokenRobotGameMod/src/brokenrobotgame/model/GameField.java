@@ -8,24 +8,24 @@ import java.util.ArrayList;
 
 
 /**
- * GameField - абстракция поля, состоящего из ячеек;  
- * контейнер для игровых юнитов (робота, стен и батареек)
+ * GameField - Р°Р±СЃС‚СЂР°РєС†РёСЏ РїРѕР»СЏ, СЃРѕСЃС‚РѕСЏС‰РµРіРѕ РёР· СЏС‡РµРµРє;  
+ * РєРѕРЅС‚РµР№РЅРµСЂ РґР»СЏ РёРіСЂРѕРІС‹С… СЋРЅРёС‚РѕРІ (СЂРѕР±РѕС‚Р°, СЃС‚РµРЅ Рё Р±Р°С‚Р°СЂРµРµРє)
  */
 public class GameField {
 
-    // ------------------------------ Размеры ---------------------------
+    // ------------------------------ Р Р°Р·РјРµСЂС‹ ---------------------------
 
     /**
-     * Конструктор игрового поля с роботом в позиции по умолчанию
+     * РљРѕРЅСЃС‚СЂСѓРєС‚РѕСЂ РёРіСЂРѕРІРѕРіРѕ РїРѕР»СЏ СЃ СЂРѕР±РѕС‚РѕРј РІ РїРѕР·РёС†РёРё РїРѕ СѓРјРѕР»С‡Р°РЅРёСЋ
      */
     public GameField (){
         setSize(10, 10);
     }
 
-    /** Задать размеры игрового поля
+    /** Р—Р°РґР°С‚СЊ СЂР°Р·РјРµСЂС‹ РёРіСЂРѕРІРѕРіРѕ РїРѕР»СЏ
      *
-     * @param width - ширина
-     * @param height - высота
+     * @param width - С€РёСЂРёРЅР°
+     * @param height - РІС‹СЃРѕС‚Р°
      */
     public final void setSize(int width, int height) {
         CellPosition.setHorizontalRange(1, width);
@@ -33,36 +33,36 @@ public class GameField {
     }
 
     /**
-     * Получить ширину поля
+     * РџРѕР»СѓС‡РёС‚СЊ С€РёСЂРёРЅСѓ РїРѕР»СЏ
      */
     public int width() {
         return CellPosition.horizontalRange().length();
     }
 
     /**
-     * Получить высоту поля
+     * РџРѕР»СѓС‡РёС‚СЊ РІС‹СЃРѕС‚Сѓ РїРѕР»СЏ
      */
     public int height() {
         return CellPosition.verticalRange().length();
     }
 	
-    // ---------------------------- Робот ----------------------------
+    // ---------------------------- Р РѕР±РѕС‚ ----------------------------
 
     /**
-     * Робот
+     * Р РѕР±РѕС‚
      */
     private Robot _robot;
 
     /**
-     * Получить робота
+     * РџРѕР»СѓС‡РёС‚СЊ СЂРѕР±РѕС‚Р°
      */
     public Robot robot(){
         return _robot;
     }
 
-    /** Добавить робота на поле
+    /** Р”РѕР±Р°РІРёС‚СЊ СЂРѕР±РѕС‚Р° РЅР° РїРѕР»Рµ
      *
-     * @throws RuntimeException если робот уже есть на поле
+     * @throws RuntimeException РµСЃР»Рё СЂРѕР±РѕС‚ СѓР¶Рµ РµСЃС‚СЊ РЅР° РїРѕР»Рµ
      */
     public void addRobot() {
         if (_robot != null) {
@@ -71,11 +71,11 @@ public class GameField {
         _robot = new Robot(this);
     }
 
-    /** Добавить робота с заданными параметрами на поле
+    /** Р”РѕР±Р°РІРёС‚СЊ СЂРѕР±РѕС‚Р° СЃ Р·Р°РґР°РЅРЅС‹РјРё РїР°СЂР°РјРµС‚СЂР°РјРё РЅР° РїРѕР»Рµ
      *
-     * @param pos - позиция
-     * @param bat - батарея
-     * @throws RuntimeException если робот уже есть на поле
+     * @param pos - РїРѕР·РёС†РёСЏ
+     * @param bat - Р±Р°С‚Р°СЂРµСЏ
+     * @throws RuntimeException РµСЃР»Рё СЂРѕР±РѕС‚ СѓР¶Рµ РµСЃС‚СЊ РЅР° РїРѕР»Рµ
      */
     public void addRobot(CellPosition pos, Battery bat) {
         if (_robot != null) {
@@ -85,7 +85,7 @@ public class GameField {
     }
 
     /**
-     * Удалить робота с поля
+     * РЈРґР°Р»РёС‚СЊ СЂРѕР±РѕС‚Р° СЃ РїРѕР»СЏ
      */
     public void removeRobot() {
         if (_robot != null) {
@@ -95,17 +95,17 @@ public class GameField {
         }
     }
 	
-    // ---------------------------- Стены ----------------------------
+    // ---------------------------- РЎС‚РµРЅС‹ ----------------------------
 
     /**
-     * Список стен на поле
+     * РЎРїРёСЃРѕРє СЃС‚РµРЅ РЅР° РїРѕР»Рµ
      */
     private final ArrayList<WallPiece> _wallPool = new ArrayList<>();
 
-    /** Есть ли стена на заданной позиции
+    /** Р•СЃС‚СЊ Р»Рё СЃС‚РµРЅР° РЅР° Р·Р°РґР°РЅРЅРѕР№ РїРѕР·РёС†РёРё
      *
-     * @param pos - позиция между клетками
-     * @return true - стена есть, false - нет
+     * @param pos - РїРѕР·РёС†РёСЏ РјРµР¶РґСѓ РєР»РµС‚РєР°РјРё
+     * @return true - СЃС‚РµРЅР° РµСЃС‚СЊ, false - РЅРµС‚
      */
     public boolean isWall(MiddlePosition pos){
         for (WallPiece obj : _wallPool)
@@ -116,11 +116,11 @@ public class GameField {
         return false;
     }
 
-    /** Добавить стену на поле
+    /** Р”РѕР±Р°РІРёС‚СЊ СЃС‚РµРЅСѓ РЅР° РїРѕР»Рµ
      *
-     * @param pos - позиция между клетками
-     * @param obj - стена
-     * @return true - стена успешно добавлена, false - не удалось добавить
+     * @param pos - РїРѕР·РёС†РёСЏ РјРµР¶РґСѓ РєР»РµС‚РєР°РјРё
+     * @param obj - СЃС‚РµРЅР°
+     * @return true - СЃС‚РµРЅР° СѓСЃРїРµС€РЅРѕ РґРѕР±Р°РІР»РµРЅР°, false - РЅРµ СѓРґР°Р»РѕСЃСЊ РґРѕР±Р°РІРёС‚СЊ
      */
     public boolean addWall(MiddlePosition pos, WallPiece obj){
         boolean success = obj.setPosition(pos);
@@ -130,17 +130,17 @@ public class GameField {
         return success;
     }
 
-    // ---------------------------- Двери ----------------------------
+    // ---------------------------- Р”РІРµСЂРё ----------------------------
 
     /**
-     * Список дверей на поле
+     * РЎРїРёСЃРѕРє РґРІРµСЂРµР№ РЅР° РїРѕР»Рµ
      */
     private final ArrayList<Door> _doorPool = new ArrayList<>();
 
-    /** Получить дверь с заданной позиции
+    /** РџРѕР»СѓС‡РёС‚СЊ РґРІРµСЂСЊ СЃ Р·Р°РґР°РЅРЅРѕР№ РїРѕР·РёС†РёРё
      *
-     * @param pos - позиция между клетками
-     * @return дверь в заданной позиции (null если двери нет)
+     * @param pos - РїРѕР·РёС†РёСЏ РјРµР¶РґСѓ РєР»РµС‚РєР°РјРё
+     * @return РґРІРµСЂСЊ РІ Р·Р°РґР°РЅРЅРѕР№ РїРѕР·РёС†РёРё (null РµСЃР»Рё РґРІРµСЂРё РЅРµС‚)
      */
     public Door door(MiddlePosition pos){
         for (Door obj : _doorPool) {
@@ -150,11 +150,11 @@ public class GameField {
         return null;
     }
 
-    /** Добавить дверь в заданную позицию
+    /** Р”РѕР±Р°РІРёС‚СЊ РґРІРµСЂСЊ РІ Р·Р°РґР°РЅРЅСѓСЋ РїРѕР·РёС†РёСЋ
      *
-     * @param pos - позиция между клетками
-     * @param obj - дверь
-     * @return true - дверь успешно добавлена, false - не удалось добавить
+     * @param pos - РїРѕР·РёС†РёСЏ РјРµР¶РґСѓ РєР»РµС‚РєР°РјРё
+     * @param obj - РґРІРµСЂСЊ
+     * @return true - РґРІРµСЂСЊ СѓСЃРїРµС€РЅРѕ РґРѕР±Р°РІР»РµРЅР°, false - РЅРµ СѓРґР°Р»РѕСЃСЊ РґРѕР±Р°РІРёС‚СЊ
      */
     public boolean addDoor(MiddlePosition pos, Door obj){
         boolean success = obj.setPosition(pos);
@@ -164,17 +164,17 @@ public class GameField {
         return success;
     }
     
-    // ---------------------------- Батарейки ----------------------------
+    // ---------------------------- Р‘Р°С‚Р°СЂРµР№РєРё ----------------------------
 
     /**
-     * Список батарей на поле
+     * РЎРїРёСЃРѕРє Р±Р°С‚Р°СЂРµР№ РЅР° РїРѕР»Рµ
      */
     private final ArrayList<Battery> _batteryPool = new ArrayList<>();
 
-    /** Получить батарейку с заданной позиции
+    /** РџРѕР»СѓС‡РёС‚СЊ Р±Р°С‚Р°СЂРµР№РєСѓ СЃ Р·Р°РґР°РЅРЅРѕР№ РїРѕР·РёС†РёРё
      *
-     * @param pos - позиция на поле
-     * @return батарейка в заданной позиции (null если батарейки нет)
+     * @param pos - РїРѕР·РёС†РёСЏ РЅР° РїРѕР»Рµ
+     * @return Р±Р°С‚Р°СЂРµР№РєР° РІ Р·Р°РґР°РЅРЅРѕР№ РїРѕР·РёС†РёРё (null РµСЃР»Рё Р±Р°С‚Р°СЂРµР№РєРё РЅРµС‚)
      */
     public Battery battery(CellPosition pos){
         for (Battery obj : _batteryPool)
@@ -185,11 +185,11 @@ public class GameField {
         return null;
     }
 
-    /** Добавить батарею в заданную позицию
+    /** Р”РѕР±Р°РІРёС‚СЊ Р±Р°С‚Р°СЂРµСЋ РІ Р·Р°РґР°РЅРЅСѓСЋ РїРѕР·РёС†РёСЋ
      *
-     * @param pos - позиция на поле
-     * @param obj - батарея
-     * @return true - батарея успешно добавлена, false - не удалось добавить
+     * @param pos - РїРѕР·РёС†РёСЏ РЅР° РїРѕР»Рµ
+     * @param obj - Р±Р°С‚Р°СЂРµСЏ
+     * @return true - Р±Р°С‚Р°СЂРµСЏ СѓСЃРїРµС€РЅРѕ РґРѕР±Р°РІР»РµРЅР°, false - РЅРµ СѓРґР°Р»РѕСЃСЊ РґРѕР±Р°РІРёС‚СЊ
      */
     public boolean addBattery(CellPosition pos, Battery obj){
         boolean success = obj.setPosition(pos);
@@ -199,10 +199,10 @@ public class GameField {
         return success;
     }
 
-    /** Удалить батарею с поля
+    /** РЈРґР°Р»РёС‚СЊ Р±Р°С‚Р°СЂРµСЋ СЃ РїРѕР»СЏ
      *
-     * @param obj - батарея
-     * @return true - батарея успешно удалена, false - не удалось удалить
+     * @param obj - Р±Р°С‚Р°СЂРµСЏ
+     * @return true - Р±Р°С‚Р°СЂРµСЏ СѓСЃРїРµС€РЅРѕ СѓРґР°Р»РµРЅР°, false - РЅРµ СѓРґР°Р»РѕСЃСЊ СѓРґР°Р»РёС‚СЊ
      */
     public boolean removeBattery(Battery obj){
         boolean success = _batteryPool.remove(obj);
@@ -212,10 +212,10 @@ public class GameField {
         return success;
     }
     
-    // ---------------------------- Очистка ----------------------------
+    // ---------------------------- РћС‡РёСЃС‚РєР° ----------------------------
 
     /**
-     * Очистить поле
+     * РћС‡РёСЃС‚РёС‚СЊ РїРѕР»Рµ
      */
     public void clear() {
         for (WallPiece wall : _wallPool) {
@@ -237,10 +237,10 @@ public class GameField {
         }
     }
 
-    /** Удалить стену с поля
+    /** РЈРґР°Р»РёС‚СЊ СЃС‚РµРЅСѓ СЃ РїРѕР»СЏ
      *
-     * @param wall - стена
-     * @return успешность удаления
+     * @param wall - СЃС‚РµРЅР°
+     * @return СѓСЃРїРµС€РЅРѕСЃС‚СЊ СѓРґР°Р»РµРЅРёСЏ
      */
     public boolean removeWall(WallPiece wall) {
         boolean success = _wallPool.remove(wall);
@@ -250,10 +250,10 @@ public class GameField {
         return success;
     }
 
-    /** Удалить дверь с поля
+    /** РЈРґР°Р»РёС‚СЊ РґРІРµСЂСЊ СЃ РїРѕР»СЏ
      *
-     * @param door - дверь
-     * @return успешность удаления
+     * @param door - РґРІРµСЂСЊ
+     * @return СѓСЃРїРµС€РЅРѕСЃС‚СЊ СѓРґР°Р»РµРЅРёСЏ
      */
     public boolean removeDoor(Door door) {
         boolean success = _doorPool.remove(door);
