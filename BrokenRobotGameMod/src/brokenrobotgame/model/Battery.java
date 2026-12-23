@@ -18,8 +18,8 @@ public class Battery {
      * Уничтожить батарею
      */
     public void destroy() {
-	    _amountOfCharge = 0;
-	    _isDestroy = true;
+        _amountOfCharge = 0;
+        _isDestroy = true;
     }
     
     // ------------------- Устанавливаем связь с игровым полем -----------------
@@ -92,9 +92,9 @@ public class Battery {
         }
 
         _amountOfCharge -= delta;
-	    if(_amountOfCharge < 0) { _amountOfCharge = 0; }
+        if(_amountOfCharge < 0) { _amountOfCharge = 0; }
     }
-	
+    
     
     // ----------------------- Позиция батарейки -------------------------
 

@@ -56,13 +56,13 @@ public class Door {
             _position = pos;
             return true;
         }
-        
+
         return false;
     }
-    
+
     // ----------------------- Ориентация двери -------------------------
-    
-    public  static final int VERTICAL = 1; 
+
+    public  static final int VERTICAL = 1;
     public  static final int HORIZONTAL = 2;
 
     /** Получить ориентацию двери
@@ -78,8 +78,8 @@ public class Door {
         if(direct.equals(Direction.west()) || direct.equals(Direction.east()))     return HORIZONTAL;
 
         throw new RuntimeException("Некорректная ориентация у двери");
-    }  
-    
+    }
+
     // ---------------------- Открывание/закрывание двери ----------------------
 
     /**

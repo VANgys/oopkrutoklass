@@ -59,6 +59,7 @@ public class GameFieldPanel extends JPanel implements KeyListener {
 
     private static final Color BACKGROUND_COLOR = new Color(175, 255, 175);
     private static final Color GRID_COLOR = Color.GREEN;
+    private static final Color PAINTED_CELL_COLOR = new Color(255, 220, 120);
 
 
     /** Конструктор панели игрового поля
@@ -123,6 +124,7 @@ public class GameFieldPanel extends JPanel implements KeyListener {
         int height = getHeight();
         g.setColor(BACKGROUND_COLOR);
         g.fillRect(0, 0, width, height);
+        drawPaintedCells(g);
         g.setColor(Color.BLACK);   // восстанавливаем цвет пера
 
         // Отрисовка сетки
@@ -197,6 +199,22 @@ public class GameFieldPanel extends JPanel implements KeyListener {
     /**
      * Отрисовка сетки игрового поля
      */
+    /** Отрисовка клеток, закрашенных роботом. */
+    private void drawPaintedCells(Graphics g) {
+        g.setColor(PAINTED_CELL_COLOR);
+        for (int row = 1; row <= _model.field().height(); row++) {
+            for (int column = 1; column <= _model.field().width(); column++) {
+                CellPosition position = new CellPosition(row, column);
+                if (_model.field().isCellPainted(position)) {
+                    int x = GAP + CELL_SIZE * (column - 1) + 1;
+                    int y = GAP + CELL_SIZE * (row - 1) + 1;
+                    g.fillRect(x, y, CELL_SIZE - 1, CELL_SIZE - 1);
+                }
+            }
+        }
+    }
+
+    /** Отрисовка сетки игрового поля. */
     private void darwGrid(Graphics g) {
         int width  = getWidth();
         int height = getHeight();

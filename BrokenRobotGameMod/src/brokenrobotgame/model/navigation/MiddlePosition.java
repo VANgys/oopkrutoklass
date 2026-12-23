@@ -109,9 +109,9 @@ public class MiddlePosition
      * @return true - имеется, false - нет
      */
     public boolean hasNext(Direction direct){
-	    return _cellPosition.hasNext(direct) || _direction.isOpposite(direct);
+        return _cellPosition.hasNext(direct) || _direction.isOpposite(direct);
     }
-	
+
 
     // ------------------ Порождение позиций ячеек ---------------------
 
@@ -141,9 +141,9 @@ public class MiddlePosition
      * @param direct - направление
      * @return true - имеется, false - нет
      */
-	public boolean hasCellPosition(Direction direct){
+    public boolean hasCellPosition(Direction direct){
         return _direction.isOpposite(direct) || _cellPosition.hasNext(direct);
-	}
+    }
         
     // ------------------ Сравнение позиций ---------------------
 
