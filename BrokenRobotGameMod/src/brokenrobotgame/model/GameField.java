@@ -18,6 +18,8 @@ public class GameField {
     /**
      * Конструктор игрового поля с роботом в позиции по умолчанию
      */
+    private boolean[][] _paintedCells;
+
     public GameField (){
         setSize(10, 10);
     }
@@ -30,6 +32,29 @@ public class GameField {
     public final void setSize(int width, int height) {
         CellPosition.setHorizontalRange(1, width);
         CellPosition.setVerticalRange(1, height);
+        _paintedCells = new boolean[height + 1][width + 1];
+    }
+
+    /** Закрашивает клетку. Возвращает false, если она уже была закрашена. */
+    public boolean paintCell(CellPosition position) {
+        if (position == null || !position.isValid()) {
+            throw new IllegalArgumentException("Некорректная позиция клетки");
+        }
+        int row = position.row();
+        int column = position.column();
+        if (_paintedCells[row][column]) {
+            return false;
+        }
+        _paintedCells[row][column] = true;
+        return true;
+    }
+
+    /** Проверяет, закрашена ли указанная клетка. */
+    public boolean isCellPainted(CellPosition position) {
+        if (position == null || !position.isValid()) {
+            return false;
+        }
+        return _paintedCells[position.row()][position.column()];
     }
 
     /**
@@ -65,10 +90,7 @@ public class GameField {
      * @throws RuntimeException если робот уже есть на поле
      */
     public void addRobot() {
-        if (_robot != null) {
-            removeRobot();
-        }
-        _robot = new Robot(this);
+        addRobot(new Robot(this));
     }
 
     /** Добавить робота с заданными параметрами на поле
@@ -78,10 +100,24 @@ public class GameField {
      * @throws RuntimeException если робот уже есть на поле
      */
     public void addRobot(CellPosition pos, Battery bat) {
+        addRobot(new Robot(this, bat, pos));
+    }
+
+    /** Устанавливает на поле экземпляр любого класса-наследника Robot. */
+    public void addRobot(Robot robot) {
+        if (robot == null) {
+            throw new IllegalArgumentException("Робот не может быть null");
+        }
+        if (robot.field() != this) {
+            throw new IllegalArgumentException("Робот создан для другого игрового поля");
+        }
+        if (_robot == robot) {
+            return;
+        }
         if (_robot != null) {
             removeRobot();
         }
-        _robot = new Robot(this, bat, pos);
+        _robot = robot;
     }
 
     /**
@@ -231,6 +267,10 @@ public class GameField {
         _doorPool.clear();
         _wallPool.clear();
         _batteryPool.clear();
+
+        for (int row = 0; row < _paintedCells.length; row++) {
+            java.util.Arrays.fill(_paintedCells[row], false);
+        }
 
         if (_robot != null) {
             removeRobot();
