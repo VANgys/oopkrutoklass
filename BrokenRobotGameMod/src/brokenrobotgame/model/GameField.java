@@ -1,0 +1,266 @@
+package brokenrobotgame.model;
+
+import brokenrobotgame.model.navigation.MiddlePosition;
+import brokenrobotgame.model.navigation.Direction;
+import brokenrobotgame.model.navigation.CellPosition;
+import brokenrobotgame.model.WallPiece;
+import java.util.ArrayList;
+
+
+/**
+ * GameField - абстракция поля, состоящего из ячеек;  
+ * контейнер для игровых юнитов (робота, стен и батареек)
+ */
+public class GameField {
+
+    // ------------------------------ Размеры ---------------------------
+
+    /**
+     * Конструктор игрового поля с роботом в позиции по умолчанию
+     */
+    public GameField (){
+        setSize(10, 10);
+    }
+
+    /** Задать размеры игрового поля
+     *
+     * @param width - ширина
+     * @param height - высота
+     */
+    public final void setSize(int width, int height) {
+        CellPosition.setHorizontalRange(1, width);
+        CellPosition.setVerticalRange(1, height);
+    }
+
+    /**
+     * Получить ширину поля
+     */
+    public int width() {
+        return CellPosition.horizontalRange().length();
+    }
+
+    /**
+     * Получить высоту поля
+     */
+    public int height() {
+        return CellPosition.verticalRange().length();
+    }
+	
+    // ---------------------------- Робот ----------------------------
+
+    /**
+     * Робот
+     */
+    private Robot _robot;
+
+    /**
+     * Получить робота
+     */
+    public Robot robot(){
+        return _robot;
+    }
+
+    /** Добавить робота на поле
+     *
+     * @throws RuntimeException если робот уже есть на поле
+     */
+    public void addRobot() {
+        if (_robot != null) {
+            removeRobot();
+        }
+        _robot = new Robot(this);
+    }
+
+    /** Добавить робота с заданными параметрами на поле
+     *
+     * @param pos - позиция
+     * @param bat - батарея
+     * @throws RuntimeException если робот уже есть на поле
+     */
+    public void addRobot(CellPosition pos, Battery bat) {
+        if (_robot != null) {
+            removeRobot();
+        }
+        _robot = new Robot(this, bat, pos);
+    }
+
+    /**
+     * Удалить робота с поля
+     */
+    public void removeRobot() {
+        if (_robot != null) {
+            Robot tmp = _robot;
+            _robot = null;
+            tmp.removeFromField();
+        }
+    }
+	
+    // ---------------------------- Стены ----------------------------
+
+    /**
+     * Список стен на поле
+     */
+    private final ArrayList<WallPiece> _wallPool = new ArrayList<>();
+
+    /** Есть ли стена на заданной позиции
+     *
+     * @param pos - позиция между клетками
+     * @return true - стена есть, false - нет
+     */
+    public boolean isWall(MiddlePosition pos){
+        for (WallPiece obj : _wallPool)
+        {
+            if(obj.position().equals(pos)) { return true; }
+        }
+        
+        return false;
+    }
+
+    /** Добавить стену на поле
+     *
+     * @param pos - позиция между клетками
+     * @param obj - стена
+     * @return true - стена успешно добавлена, false - не удалось добавить
+     */
+    public boolean addWall(MiddlePosition pos, WallPiece obj){
+        boolean success = obj.setPosition(pos);
+        
+        if(success) { _wallPool.add(obj); }
+        
+        return success;
+    }
+
+    // ---------------------------- Двери ----------------------------
+
+    /**
+     * Список дверей на поле
+     */
+    private final ArrayList<Door> _doorPool = new ArrayList<>();
+
+    /** Получить дверь с заданной позиции
+     *
+     * @param pos - позиция между клетками
+     * @return дверь в заданной позиции (null если двери нет)
+     */
+    public Door door(MiddlePosition pos){
+        for (Door obj : _doorPool) {
+            if(obj.position().equals(pos)) { return obj; }
+        }
+        
+        return null;
+    }
+
+    /** Добавить дверь в заданную позицию
+     *
+     * @param pos - позиция между клетками
+     * @param obj - дверь
+     * @return true - дверь успешно добавлена, false - не удалось добавить
+     */
+    public boolean addDoor(MiddlePosition pos, Door obj){
+        boolean success = obj.setPosition(pos);
+        
+        if(success) { _doorPool.add(obj); }
+        
+        return success;
+    }
+    
+    // ---------------------------- Батарейки ----------------------------
+
+    /**
+     * Список батарей на поле
+     */
+    private final ArrayList<Battery> _batteryPool = new ArrayList<>();
+
+    /** Получить батарейку с заданной позиции
+     *
+     * @param pos - позиция на поле
+     * @return батарейка в заданной позиции (null если батарейки нет)
+     */
+    public Battery battery(CellPosition pos){
+        for (Battery obj : _batteryPool)
+        {
+            if(obj.position().equals(pos)) { return obj; }
+        }
+        
+        return null;
+    }
+
+    /** Добавить батарею в заданную позицию
+     *
+     * @param pos - позиция на поле
+     * @param obj - батарея
+     * @return true - батарея успешно добавлена, false - не удалось добавить
+     */
+    public boolean addBattery(CellPosition pos, Battery obj){
+        boolean success = obj.setPosition(pos);
+        
+        if(success) { _batteryPool.add(obj); }
+        
+        return success;
+    }
+
+    /** Удалить батарею с поля
+     *
+     * @param obj - батарея
+     * @return true - батарея успешно удалена, false - не удалось удалить
+     */
+    public boolean removeBattery(Battery obj){
+        boolean success = _batteryPool.remove(obj);
+        
+        if(success) { obj.setPosition(null); }
+        
+        return success;
+    }
+    
+    // ---------------------------- Очистка ----------------------------
+
+    /**
+     * Очистить поле
+     */
+    public void clear() {
+        for (WallPiece wall : _wallPool) {
+            wall.removeFromField();
+        }
+        for (Door door : _doorPool) {
+            door.removeFromField();
+        }
+        for (Battery battery : _batteryPool) {
+            battery.setPosition(null);
+        }
+
+        _doorPool.clear();
+        _wallPool.clear();
+        _batteryPool.clear();
+
+        if (_robot != null) {
+            removeRobot();
+        }
+    }
+
+    /** Удалить стену с поля
+     *
+     * @param wall - стена
+     * @return успешность удаления
+     */
+    public boolean removeWall(WallPiece wall) {
+        boolean success = _wallPool.remove(wall);
+        if (success) {
+            wall.removeFromField();
+        }
+        return success;
+    }
+
+    /** Удалить дверь с поля
+     *
+     * @param door - дверь
+     * @return успешность удаления
+     */
+    public boolean removeDoor(Door door) {
+        boolean success = _doorPool.remove(door);
+        if (success) {
+            door.removeFromField();
+        }
+        return success;
+    }
+
+}
