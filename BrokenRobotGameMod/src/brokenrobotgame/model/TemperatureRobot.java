@@ -21,6 +21,7 @@ public class TemperatureRobot extends Robot implements TemperatureSensor {
 
     @Override
     public int measureTemperature() {
+        ensureNotDisguised();
         return new Random().nextInt(101)-50;
     }
 }
