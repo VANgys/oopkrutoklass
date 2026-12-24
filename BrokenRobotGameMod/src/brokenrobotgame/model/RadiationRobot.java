@@ -21,6 +21,7 @@ public class RadiationRobot extends Robot implements RadiationSensor {
 
     @Override
     public int measureRadiation() {
+        ensureNotDisguised();
         return new Random().nextInt(101);
     }
 }

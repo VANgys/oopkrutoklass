@@ -3,6 +3,7 @@ package brokenrobotgame.view;
 import brokenrobotgame.model.Battery;
 import brokenrobotgame.model.Door;
 import brokenrobotgame.model.GameModel;
+import brokenrobotgame.model.MaskingItem;
 import brokenrobotgame.model.Robot;
 import brokenrobotgame.model.events.RobotActionEvent;
 import brokenrobotgame.model.events.RobotActionListener;
@@ -99,6 +100,20 @@ public class GameFieldPanel extends JPanel implements KeyListener {
         _model.robot().addRobotActionListener(new RepaintByAction());
     }
 
+    /** Подобрать предмет маскировки, снять её или заменить другим предметом. */
+    public void toggleMasking() {
+        boolean changed = _model.robot().useMaskingItem();
+        if (changed) {
+            System.out.println(_model.robot().isDisguised()
+                    ? "Робот замаскировался под "
+                        + _model.robot().maskingItem().displayName()
+                    : "Робот снял маскировку.");
+        } else {
+            System.out.println("В этой клетке нет предмета для маскировки.");
+        }
+        repaint();
+    }
+
     /** Получить представление батарейки (создать, если его ещё нет)
      *
      * @param battery модель батарейки
@@ -143,7 +158,7 @@ public class GameFieldPanel extends JPanel implements KeyListener {
             boolean isPostLastRow;
             do
             {
-                // Отрисовка батарейки (только в видимой фазе мерцания)
+                // Обычные батарейки мерцают.
                 Battery battery = _model.field().battery(pos);
                 if(battery != null)
                 {
@@ -153,6 +168,13 @@ public class GameFieldPanel extends JPanel implements KeyListener {
                         lefTop = leftTopCell(pos);
                         drawBattery(g, battery, lefTop);
                     }
+                }
+
+                // Предметы маскировки рисуются независимо от таймера батареек.
+                MaskingItem maskingItem = _model.field().maskingItem(pos);
+                if (maskingItem != null) {
+                    lefTop = leftTopCell(pos);
+                    drawMaskingItem(g, maskingItem, lefTop);
                 }
 
                 // Отрисовка стен и дверей
@@ -241,12 +263,23 @@ public class GameFieldPanel extends JPanel implements KeyListener {
      * Отрисовка робота
      */
     private void drawRobot(Graphics g, Robot robot, Point lefTop) {
+        if (robot.isDisguised()) {
+            // Маскировка не мерцает: рисуем предмет напрямую, без BatteryView.
+            drawMaskingItem(g, robot.maskingItem(), lefTop);
+        } else {
+            g.setColor(Color.RED);
+            String str = "Р/" + robot.amountOfCharge();
+            g.drawString(str, lefTop.x+CELL_SIZE/8, lefTop.y+CELL_SIZE/4+FONT_HEIGHT);
+            g.setColor(Color.BLACK);
+        }
+    }
+
+    /** Отрисовка предмета маскировки на земле или на роботе. */
+    private void drawMaskingItem(Graphics g, MaskingItem item, Point lefTop) {
         g.setColor(Color.RED);
-
-        String str = "Р/" + robot.amountOfCharge();
-        g.drawString(str, lefTop.x+CELL_SIZE/8, lefTop.y+CELL_SIZE/4+FONT_HEIGHT);
-
-        g.setColor(Color.BLACK);   // восстанавливаем цвет пера
+        g.drawString(item.displayText(),
+                lefTop.x+CELL_SIZE/8, lefTop.y+CELL_SIZE/4+FONT_HEIGHT);
+        g.setColor(Color.BLACK);
     }
 
     /**
@@ -369,6 +402,13 @@ public class GameFieldPanel extends JPanel implements KeyListener {
      */
     @Override
     public void keyPressed(KeyEvent ke) {
+        // В маскировке разрешено двигаться, но запрещены двери и батарейки.
+        if (_model.robot().isDisguised()
+                && (ke.isControlDown() || ke.getKeyCode() == KeyEvent.VK_SPACE)) {
+            System.out.println("Замаскированный робот может только двигаться или менять маскировку.");
+            return;
+        }
+
         if(ke.isControlDown())
         {
             if(ke.getKeyCode() == KeyEvent.VK_UP) {         // откр/закр дверь сверху

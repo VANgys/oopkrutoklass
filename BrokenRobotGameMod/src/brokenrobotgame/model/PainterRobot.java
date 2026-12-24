@@ -20,6 +20,7 @@ public class PainterRobot extends Robot implements CellPainter {
 
     @Override
     public boolean paintCurrentCell() {
+        ensureNotDisguised();
         boolean painted = field().paintCell(position());
         if (painted) {
             fireRobotAction();

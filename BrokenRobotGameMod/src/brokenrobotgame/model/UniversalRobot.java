@@ -21,11 +21,13 @@ public class UniversalRobot extends RadiationRobot
 
     @Override
     public int measureTemperature() {
+        ensureNotDisguised();
         return java.util.concurrent.ThreadLocalRandom.current().nextInt(-50, 51);
     }
 
     @Override
     public boolean paintCurrentCell() {
+        ensureNotDisguised();
         boolean painted = field().paintCell(position());
         if (painted) {
             fireRobotAction();

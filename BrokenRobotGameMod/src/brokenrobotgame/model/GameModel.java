@@ -112,6 +112,10 @@ public class GameModel {
         _field.addWall(new MiddlePosition(new CellPosition(3,4), Direction.east()), new WallPiece(_field));
         Battery outBattery = new Battery(_field, 5, 3);
         _field.addBattery(new CellPosition(2, 1), outBattery);
+
+        // Маскировочные предметы находятся внутри клеток и не мешают проходу.
+        _field.addMaskingItem(new CellPosition(2, 3), new BatteryMaskingItem(_field));
+        _field.addMaskingItem(new CellPosition(7, 7), new RockMaskingItem(_field));
         //_field.addBattery(robot().position().next(Direction.south()).next(Direction.south()), outBattery);
         _field.addDoor(new MiddlePosition(new CellPosition(5, 4), Direction.east()), new Door(_field));
         _field.addDoor(new MiddlePosition(new CellPosition(1, 1), Direction.north()), new Door(_field));

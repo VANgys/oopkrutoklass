@@ -51,7 +51,7 @@ public class BreakRobotGame extends JFrame {
         topPanel.add(_robotInfo);
 
         // Нижняя панель содержит только постоянную справку по управлению.
-        _controlHelp = new JTextArea(/*4, 44*/);
+        _controlHelp = new JTextArea(4, 44);
         _controlHelp.setEditable(false);
         _controlHelp.setFocusable(false);
         _controlHelp.setOpaque(false);
@@ -61,7 +61,8 @@ public class BreakRobotGame extends JFrame {
         _controlHelp.setText(
                 "Стрелки — движение; Ctrl + стрелки — двери; Пробел — батарейка.\n" +
                 "Z — радиация; X — температура; C — закраска клетки " +
-                "(если соответствующее умение есть у робота)."
+                "(если соответствующее умение есть у робота).\n" +
+                "M — подобрать маскировку, сменить её или снять."
         );
         _controlHelp.setCaretPosition(0);
 
@@ -101,6 +102,8 @@ public class BreakRobotGame extends JFrame {
                 KeyStroke.getKeyStroke(KeyEvent.VK_X, 0), "measureTemperature");
         getRootPane().getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(
                 KeyStroke.getKeyStroke(KeyEvent.VK_C, 0), "paintCell");
+        getRootPane().getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(
+                KeyStroke.getKeyStroke(KeyEvent.VK_M, 0), "toggleMasking");
 
         getRootPane().getActionMap().put("measureRadiation", new AbstractAction() {
             @Override
@@ -120,6 +123,12 @@ public class BreakRobotGame extends JFrame {
                 paintCurrentCell();
             }
         });
+        getRootPane().getActionMap().put("toggleMasking", new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                _gamePanel.toggleMasking();
+            }
+        });
     }
 
     /** Обновляет только подпись с типом выбранного робота. */
@@ -128,6 +137,10 @@ public class BreakRobotGame extends JFrame {
     }
 
     private void measureRadiation() {
+        if (_model.robot().isDisguised()) {
+            System.out.println("Замаскированный робот не может выполнять другие действия.");
+            return;
+        }
         if (!(_model.robot() instanceof RadiationSensor)) {
             System.out.println("Текущему роботу недоступно измерение радиации.");
             return;
@@ -137,6 +150,10 @@ public class BreakRobotGame extends JFrame {
     }
 
     private void measureTemperature() {
+        if (_model.robot().isDisguised()) {
+            System.out.println("Замаскированный робот не может выполнять другие действия.");
+            return;
+        }
         if (!(_model.robot() instanceof TemperatureSensor)) {
             System.out.println("Текущему роботу недоступно измерение температуры.");
             return;
@@ -146,6 +163,10 @@ public class BreakRobotGame extends JFrame {
     }
 
     private void paintCurrentCell() {
+        if (_model.robot().isDisguised()) {
+            System.out.println("Замаскированный робот не может выполнять другие действия.");
+            return;
+        }
         if (!(_model.robot() instanceof CellPainter)) {
             System.out.println("Текущему роботу недоступна закраска клеток.");
             return;
