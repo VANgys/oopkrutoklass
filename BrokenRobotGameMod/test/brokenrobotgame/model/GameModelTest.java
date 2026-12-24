@@ -30,7 +30,7 @@ class GameModelTest {
 
         GameField field = gameModel.field();
 
-        // Проверяем наличие робота и заданной обстановки
+        // РџСЂРѕРІРµСЂСЏРµРј РЅР°Р»РёС‡РёРµ СЂРѕР±РѕС‚Р° Рё Р·Р°РґР°РЅРЅРѕР№ РѕР±СЃС‚Р°РЅРѕРІРєРё
         assertNotNull(field.robot());
         CellPosition robotPos = gameModel.robot().position();
         assertTrue(field.isWall(new MiddlePosition(robotPos, Direction.east())));
@@ -71,7 +71,7 @@ class GameModelTest {
         Robot robot = gameModel.robot();
         CellPosition targetPos = gameModel.targetPosition();
 
-        // Перемещаем робота в целевую позицию
+        // РџРµСЂРµРјРµС‰Р°РµРј СЂРѕР±РѕС‚Р° РІ С†РµР»РµРІСѓСЋ РїРѕР·РёС†РёСЋ
         if (robot.position().hasNext(Direction.west())) {
             robot.makeMove(Direction.west());
 
